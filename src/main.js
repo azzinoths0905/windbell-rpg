@@ -33,16 +33,16 @@ function draw(){
 function activate(){interacted=true;enableEffects();soundtrack()}
 function moveKey(j){
   if(mode==='field'){route=[];target=null;lastGoal=null;presses=presses.filter(k=>k!==j);presses.push(j);nextStep=j}
-  else if(mode==='battle')battleKey(j);
+  else if(mode==='map')mapKey(j);else if(mode==='battle')battleKey(j);
   else if(mode!=='talk')menuKey(j)
 }
 function accept(){
   if(locked>0)return;
-  if(mode==='field')action();else if(mode==='talk')advanceTalk();else if(mode==='battle')battleAccept();else menuAccept()
+  if(mode==='map')mapSelect();else if(mode==='field')action();else if(mode==='talk')advanceTalk();else if(mode==='battle')battleAccept();else menuAccept()
 }
 function back(){
   toastT=0;
-  if(mode==='field')openMenu('main');else if(mode==='talk')advanceTalk();else if(mode==='battle')battleBack();else menuBack()
+  if(mode==='map')closeMenu();else if(mode==='field')openMenu('main');else if(mode==='talk')advanceTalk();else if(mode==='battle')battleBack();else menuBack()
 }
 const controlsMap={KeyW:3,ArrowUp:3,KeyA:1,ArrowLeft:1,KeyS:0,ArrowDown:0,KeyD:2,ArrowRight:2};
 function fullscreen(){
@@ -59,6 +59,7 @@ window.addEventListener('keydown',e=>{
   if(controlsMap[code]!==undefined)moveKey(controlsMap[code]);
   else if(['Space','KeyZ','Enter','KeyE'].includes(code))accept();
   else if(['Escape','KeyX'].includes(code))back();
+  else if(code==='KeyG'&&['field','map'].includes(mode))mode==='map'?closeMenu():openMap();
   else if(code==='KeyF')fullscreen();
   else if(code==='KeyM')toggleSound();
   else if(code==='KeyB'||code==='KeyI'){
@@ -76,7 +77,8 @@ function worldPoint(pt){
   const objs=entities.filter(a=>{
     if(!alive(a))return false;
     const dx=abs(mx(a.x)-x),dy=y-my(a.y),tall=a.type!==undefined||a.door||a.monster!==undefined;
-    if(a.id==='well')return dx<24&&dy>=-44&&dy<9;
+    if(a.id==='well'||a.id==='isle')return dx<41&&dy>=-67&&dy<9;
+    if(a.id==='moon')return dx<=32&&dy>-44&&dy<9;
     return dx<(a.door?45:a.monster===2?24:12)&&dy>=-(a.id==='elder'||a.monster===2?46:a.door?90:tall?26:18)&&dy<=9
   });
   const obj=objs.find(a=>!a.door)||objs[0];
@@ -88,7 +90,7 @@ screen.addEventListener('pointerdown',e=>{
   const pt=point(e),h=hits.find(r=>within(pt,r));
   if(h){
     if(/^dir/.test(h.id)){const j=Number(h.id.slice(-1));stop();touchDir=j;nextStep=j}
-    else h.fn()
+    else h.fn(pt)
   }else if(mode==='field'){
     const {x,y,obj}=worldPoint(pt);if(obj)go(obj.x,obj.y,obj);else go(x,y)
   }else if(mode==='talk')accept();
@@ -104,8 +106,8 @@ screen.addEventListener('pointermove',e=>{
 });
 for(const k of ['pointerup','pointercancel','lostpointercapture'])screen.addEventListener(k,()=>{touchDir=-1;if(compact)hover=null});
 window.render_game_to_text=()=>JSON.stringify({
-  mode,area:zone(),coordinates:'tile (0,0) at village crossing. +x east, +y south',player:{...P,maxHP:maxHP(),maxMP:maxMP(),level:level(),attack:attack(),moving:!!motion,route:route.length},
-  goal:goal(),adjacent:nearby()?.id,entities:entities.filter(e=>alive(e)&&onScreen(mx(e.x),my(e.y),8)).map(e=>[e.id,e.x,e.y]),
+  mode,area:zone(),coordinates:'tile (0,0) at Gaoqiao plaza. +x east, +y south',player:{...P,maxHP:maxHP(),maxMP:maxMP(),level:level(),attack:attack(),moving:!!motion,route:route.length},
+  goal:goal(),atlas:mode==='map'?{cursor:mapCursor,landmarks:mapLabels}:undefined,adjacent:nearby()?.id,entities:entities.filter(e=>alive(e)&&onScreen(mx(e.x),my(e.y),8)).map(e=>[e.id,e.x,e.y]),
   blockedDirections:dirs.map(([x,y])=>solid(x+P.x,y+P.y)),dialog:message?.pages[message.idx],
   menu,selected:sel,choices:mode==='menu'||mode==='end'?menuData().options.map(a=>a[0]):mode==='battle'&&battle.phase==='pick'?moves().map(a=>a[0]):undefined,
   battle:battle?{...battle,enemy:battle.enemy.name,heavy:heavy(),maxHP:stats[battle.enemy.monster].hp}:undefined,soundOn,toast:toastT>0?toast:undefined
@@ -123,5 +125,5 @@ function loop(now){
 }
 const enemiesArt=[budSprite(),beeSprite(),stagSprite()];
 resize();generate();draw();
-document.fonts.load('12px Bell','风铃村 HP').then(draw);
+document.fonts.load('12px Bell','高桥园 HP').then(draw);
 requestAnimationFrame(loop);

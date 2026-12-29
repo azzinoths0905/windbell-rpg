@@ -88,6 +88,7 @@ function fieldHUD(){
   buttonIcon('menu',x,p,k,()=>openMenu('main'));
   buttonIcon(soundOn?'sound':'mute',x-k-4,p,k,toggleSound);
   buttonIcon('bag',x-2*k-8,p,k,()=>openMenu('bag'));
+  buttonIcon('map',x-3*k-12,p,k,openMap);
   const loc=zone(),w=tw(loc)+45;
   if(midX-w/2>p+(compact?105:133)+5){
     const a=round(midX-w/2),b=p+1;
@@ -161,6 +162,7 @@ function dialog(){
 function hud(){
   on(overlay);c.clearRect(0,0,U,V);hits=[];
   if(mode==='field')fieldHUD();
+  else if(mode==='map')mapHUD();
   else if(mode==='talk')dialog();
   else if(mode==='battle')battleHUD();
   else menuHUD();
@@ -190,22 +192,22 @@ function purchase(i){
   notify(['药草 +1','月露 +1','已装备精钢剑，攻击力 +3'][i])
 }
 function menuData(){
-  if(mode==='end')return {title:'风铃再响',lines:['风铃村的委托完成了。获得 50 枚金币！','行走 '+P.steps+' 步    战胜 '+P.defeated.length+' 只魔物    宝箱 '+P.chests.length+'/4'],options:[
+  if(mode==='end')return {title:'风铃再响',lines:['完成高桥园的委托，获得 50 枚金币！','行走 '+P.steps+' 步    战胜 '+P.defeated.length+' 只魔物    宝箱 '+P.chests.length+'/4'],options:[
     ['继续探索',closeMenu],['重新冒险',()=>openMenu('reset')]
   ]};
   if(menu==='main')return {title:'风铃物语',lines:[zone()+'    ·    '+(canSave?'进度自动保存':'本次无法保存进度')],options:[
     ['行囊与装备',()=>openMenu('bag'),'bag'],['当前委托',()=>openMenu('quest'),'scroll'],['操作说明',()=>openMenu('help'),'sword'],
-    [document.fullscreenElement?'退出全屏':'切换全屏',fullscreen],['回到村庄',()=>{closeMenu();warp(0,0);notify('回到了风铃村')}],['重新开始',()=>openMenu('reset')]
+    [document.fullscreenElement?'退出全屏':'切换全屏',fullscreen],['回到校门',()=>{closeMenu();warp(0,0);notify('回到了高桥园')}],['重新开始',()=>openMenu('reset')]
   ]};
   if(menu==='bag')return {title:'行囊与装备',lines:[
     '洛伊  Lv.'+level()+'    经验 '+P.exp+(level()===4?'':'/'+[0,10,24,46][level()])+'    攻击 '+attack(),
     '体力 '+P.hp+'/'+maxHP()+'    魔力 '+P.mp+'/'+maxMP()+'    金币 '+P.gold,
     (P.blade?'精钢剑':'旅行短剑')+(P.chests.includes('band')?'  ·  赤铜护腕':'')+(P.quest===2?'  ·  风铃':'')
   ],options:[['药草 ×'+P.herbs+'    体力 +30',()=>useFromBag(0),'herb'],['月露 ×'+P.dew+'    魔力 +10',()=>useFromBag(1),'bottle'],['关闭',closeMenu]]};
-  if(menu==='quest')return {title:goal()[0],lines:[['东边的桥头站着村长，快去看看吧。',cleared()?'穿过萤火之门，击败古树庭院的荆冠鹿王。':'沿村东的木桥过河，打败两只魔物。收集萤火，打开林子深处的石门。','把找回的风铃交给村长。','鹿群重获自由，铃声回到了风铃村。'][P.quest],P.quest===1?'萤火   '+min(P.defeated.length,2)+' / 2      宝箱   '+P.chests.length+' / 4':'宝箱   '+P.chests.length+' / 4'],options:[
+  if(menu==='quest')return {title:goal()[0],lines:[['校门旁的樱花树下，松老师正在等你。',cleared()?'前往东边的田径场，击败荆冠鹿王。':'打败两只魔物，收集萤火。求是楼前、东边的桥头就能遇到魔物。','回到校门，把风铃交给松老师。','鹿群重获自由，铃声回到了高桥园。'][P.quest],P.quest===1?'萤火   '+min(P.defeated.length,2)+' / 2      宝箱   '+P.chests.length+' / 4':'宝箱   '+P.chests.length+' / 4'],options:[
     [P.quest===3?'继续探索':'前往目标',()=>{closeMenu();if(P.quest!==3)track()},'scroll'],['返回',menuBack]
   ]};
-  if(menu==='shop')return {title:'蓝顶杂货铺',lines:['金币 '+P.gold+'    药草 ×'+P.herbs+'    月露 ×'+P.dew],options:[
+  if(menu==='shop')return {title:'体育馆 · 补给',lines:['金币 '+P.gold+'    药草 ×'+P.herbs+'    月露 ×'+P.dew],options:[
     ['药草   5 金币    体力 +30',()=>purchase(0),'herb'],
     ['月露   8 金币    魔力 +10',()=>purchase(1),'bottle'],
     [P.blade?'精钢剑   已装备':'精钢剑 25 金币   攻击 +3',()=>purchase(2),'sword'],
@@ -217,8 +219,8 @@ function menuData(){
   return {title:'操作说明',lines:[
     '点击地面移动，点击人物对话。点击委托可自动前往目标。',
     '方向键 / WASD 移动和选择，空格 / Z 确认，Esc / X 返回。',
-    'B 行囊   Q 追踪   M 静音   F 全屏',
-    '敌人蓄力时选择防御，下回合再反击。体力不足可以去红顶旅店休息。'
+    'G 地图  B 行囊  Q 追踪  M 静音  F 全屏',
+    '敌人蓄力时选择防御，下回合再反击。体力不足可以去点心摊休息。'
   ],options:[['知道了',menuBack]]}
 }
 function useFromBag(i){
@@ -256,3 +258,9 @@ function menuHUD(){
     hit(a,yy,b,step-1,()=>{sel=i;menuAccept()},'opt'+i)
   }
 }
+icons.map=[
+  '.....kkk.......kk','...kkwgwkk...kkwk','.kkwwqwwwwkkkwgwk','kwggqqgwwwwwwggwk',
+  'kggqqqgaawwgqgwwk','kgqqggaaaggrrrwwk','kqgggaawgwgrwrgwk','kwggaaggqwgrrrgqk',
+  'kwgaagqqqgwgrggqk','kaaggggqggwggggwk','kaaggwggggwggwwwk','kggwwwkkggwgwkkwk',
+  'kwwkkk..kkwkk..kk','kk........k......'
+];

@@ -50,8 +50,8 @@ function paint(w,h,fn){const old=c,l=layer(w,h);on(l);fn();c=old;return l}
 function shadow(x,y,r,h=4){oval(x,y,r,h,'#16473649');oval(x,y-1,round(r*.7),max(1,h-2),'#193f374c')}
 function spark(x,y,size=2,ink='#fffee4'){box(x,y-size,1,size*2+1,ink);box(x-size+1,y,size*2-1,1,ink)}
 let time=0,camX=0,camY=0;
-const TILE=16, mx=x=>488+16*x,my=y=>424+16*y;
-const OX=mx(0),OY=my(0), mapWidth=1664,mapHeight=864;
+const TILE=16, mx=x=>488+16*x,my=y=>568+16*y;
+const OX=mx(0),OY=my(0), mapWidth=1664,mapHeight=1408;
 const fixed=layer(mapWidth,mapHeight), scenery=[],blocked=new Set(),ripples=[],smoke=[],flutters=[],torches=[];
 const grid=(x,y)=>(y+40)*144+x+40;
 const dirs=[[0,1],[-1,0],[1,0],[0,-1]];

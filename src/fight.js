@@ -120,6 +120,34 @@ function stagSprite(){
     oval(56,72,6,6,K);oval(56,72,5,5,G);oval(55,71,4,4,Y);box(53,69,3,2,L);box(51,73,11,1,G);box(55,73,2,3,K)
   })
 }
+// Distant blue eaves, rows of windows and a clock tower seen across the campus.
+function campusHorizon(h,boss){
+  const light=boss?'#f2ac77':'#e9edda',dark=boss?'#3d3a65':'#417798';
+  const bg=boss?'#ad7882':'#afcbd0',glass=boss?'#ffcb7c':'#8ed3df';
+  const count=max(5,round(W/21)),w=count*11;
+  const drawWing=(x,y)=>{
+    box(x,y,w,h-y,bg);
+    for(let i=0;i<3;i++){
+      const r=y+4+i*10;
+      box(x,r-1,w,9,light);
+      for(let j=0;j<count;j++){
+        const xx=x+j*11+2;
+        box(xx,r,8,7,dark);
+        box(xx+1,r+2,3,4,glass);box(xx+5,r+2,2,4,glass)
+      }
+    }
+    roof(x-4,y-7,w+8,6,2);
+    const mid=x+floor(w/2);
+    box(mid-11,y-3,23,h-y+3,dark);box(mid-10,y-3,21,h-y+3,bg);
+    for(let i=-1;i<=1;i++)box(mid+i*6-2,y+10,5,25,dark);
+    roof(mid-15,y-14,32,7,2);
+    oval(mid,y+2,7,7,dark);oval(mid,y+2,6,6,'#ffeec6');
+    line(mid,y+2,mid,y-2,navy);line(mid,y+2,mid+3,y+4,navy)
+  };
+  drawWing(round(W*.25-w/2),h-38);
+  drawWing(round(W*.77-w/2),h-34);
+  if(boss)box(0,h-60,W,60,'#682b6236');
+}
 let arena=null;
 function makeArena(boss){
   const saveSeed=seed;seed=342;
@@ -147,6 +175,7 @@ function makeArena(boss){
         }
       }
     }
+    campusHorizon(h,boss);
     for(let i=0;i<W;i+=5){
       let y=h-n(0,8);
       oval(i,y+4,n(7,11),n(4,8),far[4]);oval(i,y,n(4,8),5,boss?'#4d416d':'#309756')
@@ -170,10 +199,16 @@ function makeArena(boss){
       let t=rand()*PI*2,k=rand();
       box(cx+cos(t)*rx*k,ty+sin(t)*ry*k,n(1,6),1,boss?pick(['#d8ca81','#bdb970']):pick(['#dfdc72','#f7ef9a','#e6d56e']))
     }
-    // Tall framing trunks and distant green canopy.
+    if(boss){
+      box(0,h+2,W,14,'#cd6156');
+      for(let i=0;i<5;i++)box(0,h+2+i*3,W,1,'#f6ae87');
+      for(let i=-6;i<=6;i++)line(cx+i*35,h+2,cx+i*40,h+15,'#f6ae87');
+      box(0,h+16,W,2,'#5d5054')
+    }
+    // Trees frame the view without hiding the clock towers.
     bothSides(W,side=>{
-      for(let i=0;i<8;i++){
-        let x=round(W*.31-i*W*.04)+n(-6,5),w=5+i*3,y=h+n(-7,7)+i*3;
+      for(let i=0;i<4;i++){
+        let x=round(W*.10-i*W*.04)+n(-6,5),w=5+i*3,y=h+n(-7,7)+i*3;
         let lean=n(5,19);
         let col=boss?['#222347','#363056','#5a4160','#92596a']:['#214544','#473d3b','#735038','#a97140'];
         for(let j=0;j<4;j++){
@@ -188,12 +223,12 @@ function makeArena(boss){
         crown(x+8,y+1,n(8,15),greens[boss?4:1],0);
         if(i<4)crown(x+17,y-6,12,greens[boss?2:0],0)
       }
-      for(let i=0;i<W*.38;i+=15){
+      for(let i=0;i<W*.28;i+=15){
         let y=round((1-i/(W*.47))*h*.65);
         if(i>W*.25)y=round(y*.62);
-        let p=greens[boss?4:2];
+        let p=boss?greens[4]:sakura;
         for(let j=0;j<y;j+=16)crown(i,j,n(17,24),p,-1);
-        crown(i,y,n(11,20),greens[boss?2:0],0);
+        crown(i,y,n(11,20),boss?greens[2]:sakura,0);
         if(rand()<.65){for(let j=0;j<n(12,36);j+=2)sprig(i+sin(j*.2)*2,y+j,p,n(2,4),1)}
       }
       for(let j=0;j<60;j++){
@@ -311,7 +346,7 @@ function updateBattle(dt){
     b.phase='enemy';b.anim=b.defend?'block':'hurt';b.timer=.63;cue(b.anim);
     if(!b.defend)flash('#df4160',.17)
   }else{
-    if(!P.hp){b.result='lost';b.phase='done';b.msg='旅店老板把你接回了村子。';cue('hurt');return}
+    if(!P.hp){b.result='lost';b.phase='done';b.msg='伙伴们把你送回了点心摊。';cue('hurt');return}
     b.turn++;b.phase='pick';b.anim='';b.boost=b.defend;
     if(heavy())b.msg=e.name+' 正在蓄力，建议防御！'
     else if(b.boost)b.msg='防御成功！本回合攻击或咒术威力提升。'
@@ -321,11 +356,11 @@ function finishFight(){
   let b=battle;battle=null;mode='field';sel=0;stop();toastT=0;
   if(b.result==='win'){
     if(b.enemy.id==='boss'){
-      talk('荆冠鹿王',['最后一根荆棘落地，鹿王低下头。它把风铃送到你手心，身后探出几只小鹿的脑袋。','风铃轻响，林间萤火为你照亮了归途。'],()=>{warp(3,0,3);interact(find('elder'))})
-    }else if(P.defeated.length===2)talk('萤火之门',['第二簇萤火飞向东边，石门打开了。穿过石门去找鹿王吧！'])
+      talk('荆冠鹿王',['最后一根荆棘落地，鹿王低下头。它把风铃送到你手心，身后探出几只小鹿的脑袋。','风铃轻响，萤火越过石桥，照亮了回校门的路。'],()=>{warp(3,0,3);interact(find('elder'))})
+    }else if(P.defeated.length===2)talk('风铃的回声',['两簇萤火在操场上空汇合，荆棘结界消散了。去跑道中央找鹿王吧！'])
     else notify('战斗胜利！'+(P.defeated.length===1?'获得一簇萤火。':''))
   }else if(b.result==='lost'){
-    rest();warp(-7,1,0);notify('已在旅店醒来，体力和魔力已回满。')
+    rest();warp(-5,6,0);notify('你在点心摊旁醒来，体力和魔力已回满。')
   }else notify('离开了战斗');
   save()
 }
