@@ -1,19 +1,13 @@
 // Label anchors are separate from the destination doors. Both use campus tiles.
 let mapCursor=null,planImage=null;
-const mapLabels=[
-  [-1,-16.1,'实验楼',null,-1,-13],[15,-18,'求是楼',null,16,-13],[38,-9,'综合楼',null,38,-5],
-  [45,.4,'篮球场',null,46,2],[22,-6.2,'御碑亭','well'],[-8,-3.2,'西校门',null,-6,0],
-  [10,10.7,'岛亭','isle'],[21.8,8.8,'行政楼',null,16,8],[4.6,22.5,'南大楼',null,8,24],
-  [45.2,29,'田径场',null,45,28],[22.5,39.5,'体育馆','shop'],
-  [11,56.7,'宿舍',null,11,59],[23.1,56.2,'宿舍',null,23,59]
-];
+const mapLabels=sights.map(({tag,name,service,dest})=>[...tag,name,service||null,...dest]);
 function openMap(){
   stop();mode='map';resize();menu='';toastT=0;mapCursor={x:P.x,y:P.y,show:false};cue('ok')
 }
 function mapKey(j){
-  const x=clamp(mapCursor.x+dirs[j][0],-12,58),y=clamp(mapCursor.y+dirs[j][1],-21,63);
-  const u=mx(x,y)-OX+atlasBox.left,v=my(x,y)-OY+atlasBox.top;
-  if(u>16&&u<atlasBox.w-16&&v>16&&v<atlasBox.h-16)mapCursor={x,y,show:true}
+  const x=clamp(mapCursor.x+dirs[j][0],-22,63),y=clamp(mapCursor.y+dirs[j][1],-58,12);
+  const u=gx(x),v=gy(y);
+  if(u>16&&u<mapWidth-16&&v>16&&v<mapHeight-16)mapCursor={x,y,show:true}
 }
 function mapSelect(x=mapCursor.x,y=mapCursor.y,label=null){
   closeMenu();
@@ -24,61 +18,41 @@ function mapSelect(x=mapCursor.x,y=mapCursor.y,label=null){
   if(hall?.service){
     const e=find(hall.service);go(e.x,e.y,e);return
   }
-  if(hall){go(round(hall.front[0]),ceil(hall.front[1]+.5));return}
+  if(hall){go(...doorstep(hall));return}
   if(x!==P.x||y!==P.y)go(x,y)
 }
 function mapChest(x,y){
   cut(x-4,y-3,9,7,'#633733',1);box(x-3,y-2,7,5,'#e48630');box(x-3,y,7,1,'#4f382c');box(x-1,y-1,3,3,gold)
 }
-const atlasBox={w:1512,h:1548,left:286,top:532};
-function atlasBase(w,h,k){
+// Use the actual campus art so the outlines, paths and bridges agree with the world.
+function atlasBase(w,h){
+  const campus=paint(mapWidth,mapHeight,()=>{
+    c.drawImage(fixed,0,0);
+    for(const item of scenery)c.drawImage(item.p,item.x,item.y)
+  });
   return paint(w,h,()=>{
-    box(0,0,w,h,'#457957');
-    for(let i=0;i<w*h/50;i++){
-      let x=hash(i,71)*w,y=hash(i,72)*h;
-      oval(x,y,4,4,'#326b51');oval(x,y-1,3,3,i%3?'#58974d':'#4a8d59');d(x-1,y-3,'#96bf61')
-    }
-    c.save();c.translate(k*atlasBox.left,k*atlasBox.top);c.transform(16*k,-5*k,5*k,16*k,0,0);
-    ribbons(streets,'#cfcbab',1.5);ribbons(streets,'#8c989e');
-    c.setLineDash([1.2,1.2]);ribbons(streets.map(([,pts])=>[.19,pts]),'#eee5c4');c.setLineDash([]);
-    area(site,'#bbd779','#275e4b',.93);area(site,null,'#eedb89',.42);
-    area(garden,'#64ac6c');
-    ribbons(roads,'#a99d78',.5);ribbons(roads,'#fff2cf');
-    ribbons(streams,'#418693',.6);area(pond,'#45b6d3','#418693',.7);
-    ribbons(streams,'#45b6d3');
-    athletics(true);
-    for(let hall of halls){
-      const roof=hall.outline,edge=hall.service==='shop'?'#39877f':'#36628a';
-      area(roof.map(([x,y])=>[x,y+.7]),'#fff2cb','#775947',.38);
-      area(roof,edge,'#1a435f',.23);
-      c.save();c.clip(trace(roof,true));
-      for(let i=-24;i<=61;i++){
-        c.fillStyle='rgba(178,226,240,.28)';c.fillRect(-9,i,72,.24)
-      }
-      c.restore()
-    }
-    for(let [x,y,,alongY] of bridges){
-      c.save();c.translate(x,y);if(alongY)c.rotate(PI/2);
-      area(rectPts(-1.8,-.98,1.8,.98),'#fff5da','#694a37',.48);
-      ribbons([[.19,[[-1.85,-.65],[1.85,-.65]]],[.19,[[-1.85,.65],[1.85,.65]]]],'#c59058');
-      c.restore()
-    }
-    for(let [x,y] of [[22,-5],[11,10]]){
-      area([[x-2,y-1],[x,y-2],[x+2,y-1],[x+2,y+1],[x,y+2],[x-2,y+1]],'#33618a','#fbebbc',.48)
-    }
-    area(rectPts(-9,-3.7,-4,-1.9),'#37587b','#faf3dc',.48);
-    for(let [x,y] of blooms){
-      c.fillStyle='#bb6177';c.beginPath();c.arc(x,y,.94,0,PI*2);c.fill();
-      c.fillStyle='#ffb4bd';c.beginPath();c.arc(x,y-.3,.81,0,PI*2);c.fill()
-    }
-    c.restore()
+    c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+    c.drawImage(campus,0,0,w,h);
+    c.imageSmoothingEnabled=false;
+    box(0,0,w,h,'#122e4011')
   })
 }
+function compass(x,y){
+  oval(x,y,17,17,navy);oval(x,y,16,16,gold);oval(x,y,15,15,night);
+  for(let j=0;j<4;j++){
+    c.save();c.translate(x,y);c.rotate(j*PI/2);
+    const len=j===0?14:j===2?12:10;
+    area([[-3,0],[0,-len],[3,0]],j?'#aed3d7':'#f55d41');
+    area([[-3,0],[0,-len],[0,0]],j?cream:'#ffac55');c.restore()
+  }
+  diamond(x,y,navy,4);diamond(x,y,gold,2);
+  text('北',x,y-25,white,'center');text('南',x,y+26,white,'center')
+}
 function atlasLayout(){
-  const k=min((U-30)/atlasBox.w,(V-73)/atlasBox.h,.32);
-  let mw=round(atlasBox.w*k),mh=round(atlasBox.h*k),a=midX-floor(mw/2),b=midY-floor(mh/2);
-  const X=(x,y)=>round(a+(mx(x,y)-OX+atlasBox.left)*k);
-  const Y=(x,y)=>round(b+(my(x,y)-OY+atlasBox.top)*k);
+  const k=min((U-30)/mapWidth,(V-73)/mapHeight,.40);
+  let mw=round(mapWidth*k),mh=round(mapHeight*k),a=midX-floor(mw/2),b=midY-floor(mh/2);
+  const X=x=>round(a+gx(x)*k);
+  const Y=(_,y)=>round(b+gy(y)*k);
   return {a,b,k,mw,mh,X,Y}
 }
 function mapHUD(){
@@ -87,28 +61,24 @@ function mapHUD(){
   ico('map',a+12,b-15);text('高桥中学 · 校园图',midX,b-15,gold,'center');ico('close',r-8,b-15);
   hit(r-24,b-32,31,31,closeMenu,'close');
   cut(a-2,b-2,mw+4,mh+4,'#a0ab8d',2);
-  if(!planImage||planImage.width!==mw||planImage.height!==mh)planImage=atlasBase(mw,mh,k);
+  if(!planImage||planImage.width!==mw||planImage.height!==mh)planImage=atlasBase(mw,mh);
   c.drawImage(planImage,a,b);
-  // Outside streets give the map its bearings.
-  function streetName(name,x,y,angle){
-    c.save();c.translate(X(x,y),Y(x,y));c.rotate(angle);
-    text(name,0,0,'#ffefc5','center');c.restore()
-  }
-  streetName('季景北路',-8,34,1.065);
-  streetName('学后街',60,10,1.267);
-  for(const [x,y] of busStops){
-    let u=X(x,y),v=Y(x,y);
-    cut(u-5,v-6,10,12,'#f6ffdb',2);cut(u-4,v-5,8,10,'#267eae',1);
-    box(u-3,v-3,6,3,white);box(u-3,v+1,2,1,cream);box(u+1,v+1,2,1,cream)
+  compass(X(55,-49),Y(55,-49));
+  if(mw>=350){
+    text('季景北路',X(22,14),Y(22,14),cream,'center');
+    text('学后街',X(23,-60.9),Y(23,-60.9),cream,'center')
   }
   const labels=[];
   for(let label of mapLabels){
     const [x,y,t]=label,u=X(x,y),v=Y(x,y),w=tw(t)+5;
-    if(mh<260&&['篮球场','西校门','行政楼'].includes(t))continue;
+    if(mh<220&&['篮球场','行政楼','南大楼'].includes(t))continue;
     labels.push({u,v,w,label});
-    cut(u-floor(w/2),v-7,w,14,'#173548e5',2);text(t,u,v,white,'center')
+    const focus=t==='南门'||t==='操场';
+    cut(u-floor(w/2)-1,v-8,w+2,16,navy,3);
+    cut(u-floor(w/2),v-7,w,14,focus?'#85472f':'#254356',2);
+    text(t,u,v,focus?'#ffe18b':white,'center')
   }
-  const meals=[[6,5,'moon'],[10,40,'inn']];
+  const meals=[[6,-7,'moon'],[39.6,-10,'inn']];
   for(const [x,y] of meals){
     const u=X(x,y),v=Y(x,y);
     cut(u-6,v-5,13,11,navy,3);box(u-4,v-1,9,2,'#ffaf45');box(u-3,v+1,7,2,cream);
@@ -146,7 +116,7 @@ function mapHUD(){
     const meal=meals.find(([x,y])=>abs(X(x,y)-pt.x)<=6&&abs(Y(x,y)-pt.y)<=6);
     if(meal){const e=find(meal[2]);closeMenu();go(e.x,e.y,e);return}
     const pick=labels.find(t=>abs(t.u-pt.x)<=t.w/2&&abs(t.v-pt.y)<=7);
-    const tile=toTile((pt.x-a)/k-atlasBox.left,(pt.y-b)/k-atlasBox.top);
+    const tile=toTile((pt.x-a)/k-OX,(pt.y-b)/k-OY);
     mapSelect(tile.x,tile.y,pick?.label)
   },'atlas')
 }

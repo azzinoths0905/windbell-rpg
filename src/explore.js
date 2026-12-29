@@ -1,31 +1,37 @@
+// Static interactions, actors and encounter tiles use the same coordinates as the atlas.
 const entities=[
- {id:'elder',x:3,y:-1,name:'松老师',type:1},
- {id:'host',x:7,y:6,name:'点心摊主',type:2},
- {id:'cat',x:2,y:1,name:'橘子'},
- {id:'inn',x:10,y:47,name:'用餐处',door:true},
- {id:'moon',x:6,y:5,name:'点心摊',door:true},
- {id:'shop',x:23,y:47,name:'体育馆 · 补给',door:true},
- {id:'well',x:22,y:-4,name:'御碑亭',door:true},
- {id:'isle',x:11,y:11,name:'岛亭',door:true},
- {id:'west',x:-2,y:-12,name:'旧木箱',chest:true},
- {id:'herb',x:56,y:6,name:'药草箱',chest:true},
- {id:'band',x:10,y:26,name:'南楼宝箱',chest:true},
- {id:'spring',x:17,y:51,name:'月光宝箱',chest:true},
- {id:'bud',x:13,y:-12,name:'芽豆兽',monster:0},
- {id:'bee',x:32,y:0,name:'灯羽蜂',monster:1},
- {id:'bud2',x:16,y:33,name:'芽豆兽',monster:0},
- {id:'bee2',x:31,y:26,name:'灯羽蜂',monster:1},
- {id:'boss',x:45,y:24,name:'荆冠鹿王',monster:2}
+ {id:'elder',x:3,y:0,name:'松老师',type:1},
+ {id:'host',x:7,y:-4,name:'芙拉同学',type:2},
+ {id:'captain',x:2,y:-39,name:'小宇同学',type:3},
+ {id:'coach',x:37,y:-17,name:'林老师',type:4},
+ {id:'cat',x:-2,y:1,name:'橘子'},
+ {id:'inn',x:40,y:-6,name:'用餐处',door:true},
+ {id:'moon',x:5,y:-5,name:'点心摊',door:true},
+ {id:'shop',x:40,y:-18,name:'体育馆 · 器材室',door:true},
+ {id:'well',x:-5,y:-21,name:'御碑亭',door:true},
+ {id:'isle',x:11,y:-10,name:'岛亭',door:true},
+ {id:'west',x:-11,y:3,name:'旧木箱',chest:true},
+ {id:'herb',x:5,y:-52,name:'点心箱',chest:true},
+ {id:'band',x:23,y:-11,name:'南楼宝箱',chest:true},
+ {id:'spring',x:50,y:-22,name:'补给箱',chest:true},
+ {id:'bud',x:-12,y:-10,name:'芽豆兽',monster:0},
+ {id:'bee',x:2,y:-32,name:'灯羽蜂',monster:1},
+ {id:'bud2',x:34,y:-16,name:'芽豆兽',monster:0},
+ {id:'bee2',x:24,y:-30,name:'灯羽蜂',monster:1},
+ {id:'boss',x:round(stadium.x),y:round(stadium.y),name:'荆冠鹿王',monster:2}
 ];
 const find=id=>entities.find(e=>e.id===id);
-const SAVE='bell-gaoqiao:v1',START={plan:2,x:0,y:0,dir:0,hp:38,mp:12,exp:0,gold:12,herbs:2,dew:1,quest:0,defeated:[],chests:[],steps:0,well:false,blade:false};
+const SAVE='bell-gaoqiao:v1',START={plan:3,x:0,y:1,dir:0,hp:38,mp:12,exp:0,gold:12,herbs:2,dew:1,quest:0,defeated:[],chests:[],steps:0,well:false,racket:false};
 function fresh(){return {...START,defeated:[],chests:[]}}
 function loadSave(){
   try{
     const s=JSON.parse(localStorage.getItem(SAVE));
     if(s&&Array.isArray(s.defeated)&&Array.isArray(s.chests)&&Number.isInteger(s.x)&&s.hp>0){
-      // Keep the adventure from the old rectangular campus, but discard its obsolete tile.
-      if(s.plan!==START.plan)Object.assign(s,{plan:START.plan,x:0,y:0,dir:0});
+      // Previous plans used different tiles. Keep progress and the existing +3 upgrade.
+      if(s.plan!==START.plan){
+        Object.assign(s,{plan:START.plan,x:START.x,y:START.y,dir:START.dir});
+        s.racket=Boolean(s.racket||s.blade);delete s.blade
+      }
       return {...fresh(),...s}
     }
   }catch{}
@@ -36,24 +42,24 @@ let motion=null,route=[],target=null,toast='',toastT=0,fx=0,fxTint='',locked=0;
 let presses=[],nextStep='',touchDir=-1,interactWait=false,lastGoal=null;
 const level=()=>1+(P.exp>=10)+(P.exp>=24)+(P.exp>=46);
 const maxHP=()=>38+(level()-1)*8, maxMP=()=>12+(level()-1)*3;
-const attack=()=>10+3*(level()-1)+(P.chests.includes('band')?4:0)+(P.blade?3:0);
+const attack=()=>10+3*(level()-1)+(P.chests.includes('band')?4:0)+(P.racket?3:0);
 const cleared=()=>P.defeated.length>=2;
 const alive=e=>e.monster===undefined||!P.defeated.includes(e.id);
 const between=(a,b)=>abs(a.x-b.x)+abs(a.y-b.y);
-const reach=(x,y,e)=>e.id==='isle'?abs(x-11)<=1&&y===7:abs(x-e.x)+abs(y-e.y)<=1;
+const reach=(x,y,e)=>e.id==='isle'?x===7&&abs(y+11)<=1:abs(x-e.x)+abs(y-e.y)<=1;
 function zone(){
   let {x,y}=P;
   const bridge=bridgeAt(x,y);
   if(bridge)return bridge[2];
-  if(x>=33&&y>=-4)return y<=5?'篮球场':'田径场';
-  if(y>=52)return '宿舍区';
-  if(y>=30&&x<30)return x<=15?'用餐处':'体育馆';
-  if(y>15&&x<29)return '南大楼';
-  if(y<=-10||y< -4&&x>=31)return x<5?'实验楼':x<31?'求是楼':'综合楼';
-  if(x>=18&&x<28&&y<=-1)return '御碑亭';
-  if(y>1&&y<16&&x>6&&x<28)return x<16?'岛亭':'行政楼';
-  if(x>=29)return '操场西路';
-  if(x< -3)return '西校门';
+  if(y<=-33)return x<4?(x< -5?'综合楼':'篮球场'):'操场';
+  if(x>=52)return '宿舍区';
+  if(x>=30&&y> -30)return y>=-14?'用餐处':'体育馆';
+  if(y<=-30)return x< -5?'综合楼':'操场南路';
+  if(x<=-11)return y>=-3?'实验楼':'求是楼';
+  if(y<=-18&&x<0)return '御碑亭';
+  if(x>=15&&x<30&&y> -16)return '南大楼';
+  if(x>2&&x<=15&&y< -7)return y> -16?'岛亭':'行政楼';
+  if(y>=1&&abs(x)<8)return '南门';
   return '高桥园'
 }
 function goal(){
@@ -175,7 +181,7 @@ function advanceTalk(){
 function interact(e){
   stop();P.dir=facing(e.x,e.y);
   if(e.monster!==undefined){
-    if(!P.quest){notify('先找西校门旁的松老师，点击委托可前往');return}
+    if(!P.quest){notify('先到南门找松老师，点击委托可前往');return}
     if(e.id==='boss'&&!cleared()){talk('萤火结界',['鹿王在荆棘中沉睡。再收集 '+(2-P.defeated.length)+' 簇萤火，就能唤醒它。']);return}
     startBattle(e);return
   }
@@ -186,26 +192,32 @@ function interact(e){
     if(e.id==='west')P.gold+=18;
     if(e.id==='spring'){P.dew++;rest()}
     save();cue('get');
-    talk(e.name,[{west:'找到了 18 枚金币！体育馆有把好剑。',herb:'获得药草 × 2。可在背包或战斗中使用。',band:'获得赤铜护腕！已自动装备，攻击力 +4。',spring:'月光洒在你的肩头。体力和魔力已回满，获得月露 × 1。'}[e.id]]);return
+    talk(e.name,[{west:'找到 18 枚金币！体育馆可以换碳纤球拍。',herb:'获得高桥松饼 × 2。可在书包或战斗中使用。',band:'获得运动护腕！已自动装备，攻击力 +4。',spring:'找到了运动饮料 × 1！坐下歇了一会儿，体力和魔力都恢复了。'}[e.id]]);return
   }
   switch(e.id){
     case 'elder':
-      if(P.quest===0)talk('园丁 · 松老师',[
-        '洛伊，校门上的风铃不见了！清早，一头缠着荆棘的鹿叼着风铃，跑过石桥去了操场。',
-        '收集两簇萤火，就能唤醒操场上的鹿王。先去求是楼前找芽豆兽，再过桥去找灯羽蜂吧。'
+      if(P.quest===0)talk('班主任 · 松老师',[
+        '洛伊，南门的风铃不见了！早读前，有同学看见一头缠着荆棘的鹿叼着风铃，往北边的操场去了。',
+        '用你的球拍收集两簇萤火，就能唤醒鹿王。先去求是楼旁找芽豆兽，再往北过清溪桥找灯羽蜂。'
       ],()=>{P.quest=1;save();cue('get');notify('已接下委托 · 点击任务可以寻路')},1);
-      else if(P.quest===1)talk('园丁 · 松老师',[cleared()?'操场上的结界解开了。鹿王蓄力时，记得防御！':'求是楼前和桥的东边都有魔物。点右上角的地图看看，也可以点委托直接前往。'],null,1);
-      else if(P.quest===2)talk('园丁 · 松老师',['原来荆棘困住了鹿群，鹿王才来借风铃求救。你听，香樟树上又有鸟叫了。','叮铃——叮铃——  风铃回到了校门下。谢谢你，洛伊！'],()=>{P.quest=3;P.gold+=50;rest();save();cue('win');mode='end';sel=0},1);
-      else talk('园丁 · 松老师',['风里有铃声，树下有鹿鸣。再去高桥园走一圈吧。'],null,1);
+      else if(P.quest===1)talk('班主任 · 松老师',[cleared()?'操场上的结界解开了。鹿王蓄力时，记得防御！':'求是楼旁和清溪桥北都有魔物。点右上角的校园图看看，也可以点委托直接前往。'],null,1);
+      else if(P.quest===2)talk('班主任 · 松老师',['原来荆棘困住了鹿群，鹿王才来借风铃求救。你听，香樟树上又有鸟叫了。','叮铃——叮铃——  风铃回到了校门下。谢谢你，洛伊！'],()=>{P.quest=3;P.gold+=50;rest();save();cue('win');mode='end';sel=0},1);
+      else talk('班主任 · 松老师',['风里有铃声，树下有鹿鸣。再去高桥园走一圈吧。'],null,1);
       break;
-    case 'host':case 'inn':case 'moon':
-      rest();flash();talk(e.id==='inn'?'用餐处':'点心摊 · 芙拉',['来一块刚出炉的高桥松饼吧。酥皮里裹着甜豆沙，体力和魔力全恢复了！'],null,2);break;
+    case 'captain':
+      talk('篮球队 · 小宇同学',[P.quest>=2?'谢谢你救了小鹿！来投个三分球吧。':'刚才训练时，我看见鹿王就在操场中央。它会低头蓄力，记得提前防御！'],null,3);break;
+    case 'coach':
+      talk('体育老师 · 林老师',['打球前先热身。器材室有碳纤球拍，南大楼边上还放了一副运动护腕。'],null,4);break;
+    case 'inn':
+      rest();flash();talk('用餐处',['午餐有热腾腾的菜饭和豆腐汤。体力和魔力全恢复了！']);break;
+    case 'host':case 'moon':
+      rest();flash();talk('美食社 · 芙拉同学',['这是我们社团做的高桥松饼，趁热吃吧！体力和魔力全恢复了。'],null,2);break;
     case 'isle':talk('岛亭',['石桥边传来一阵琴声，水面上的落花也跟着绕起圈来。']);break;
     case 'shop':openMenu('shop');break;
     case 'well':
-      if(!P.well){P.well=true;P.dew++;save();cue('get');talk(e.name,['亭中立着永乐御碑。石阶旁的花瓣上，凝着一滴月露。获得月露 × 1！'])}
+      if(!P.well){P.well=true;P.dew++;save();cue('get');talk(e.name,['永乐御碑旁有一处校运会补给点。值勤的同学递给你一瓶运动饮料！'])}
       else talk(e.name,['一碑、二苑、三亭、四桥。站在亭里，能看见水面上晃动的蓝瓦倒影。']);break;
-    case 'cat':talk('橘子',['喵呜……  小猫蹭了蹭你的靴子，又睡着了。']);break;
+    case 'cat':talk('橘子',['喵呜……  小猫蹭了蹭你的运动鞋，又睡着了。']);break;
 
   }
 }
@@ -246,7 +258,7 @@ function pollen(){
     let a=sin(i*18+time*2);
     if(a>.35){c.globalAlpha=a*.85;if(i%3===0)spark(camX+x,camY+y,2,'#fffcc1');else box(camX+x,camY+y,2,1,'#fffab1')}
   }c.globalAlpha=1;
-  for(let [i,j,k] of [[-8,-1,0],[2,-2,2],[5,5,4],[-3,-4,3],[15,3,0],[21,-3,1],[27,4,4],[32,14,1],[39,39,2],[9,23,1],[22,26,4]]){
+  for(let [i,j,k] of [[-1,8,0],[1,-2,2],[5,-6,4],[-4,2,3],[2,-15,0],[-3,-21,1],[4,-27,4],[14,-32,1],[39,-39,2],[23,-9,1],[26,-22,4]]){
     let x=mx(i,j)+sin(time*.7+k)*11,y=my(i,j)+cos(time*1.5+k)*4-6;
     if(!onScreen(x,y))continue;
     let a=abs(sin(time*7+k))>.38?2:1;
@@ -276,9 +288,9 @@ function drawActor(e,u,v){
 function drawField(){
   on(world);
   const a=playerPoint();
-  // On portrait displays, leave enough room for the entire school plaque at spawn.
-  const pad=max(0,168-W/2)*max(0,1-abs(a.x-OX)/120-abs(a.y-OY)/120);
-  camX=clamp(round(a.x-W/2-pad),0,mapWidth-W);camY=clamp(round(a.y-H/2-6),0,mapHeight-H);
+  // Include the south gate and its inscription in the opening camera.
+  const pad=clamp(157-H/2,0,50)*max(0,1-abs(a.y-gy(START.y))/140);
+  camX=clamp(round(a.x-W/2),0,mapWidth-W);camY=clamp(round(a.y-H/2+pad),0,mapHeight-H);
   c.save();c.translate(-camX,-camY);c.drawImage(fixed,0,0);
   sceneryFx();
   if(lastGoal&&route.length){

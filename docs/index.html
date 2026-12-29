@@ -35,7 +35,7 @@ function resize(){
   W=world.width=Math.round(w/z);H=world.height=Math.round(h/z);
   scale=compact? Math.max(.85,Math.min(w/285,h/232)):Math.max(1.5,Math.min(w/655,h/370));
   if(!compact&&Math.abs(Math.round(scale)-scale)<.19)scale=Math.round(scale);
-  if(mode==='map')scale=max(1,min(w/355,h/465));
+  if(mode==='map')scale=max(1,min(w/390,h/510));
   U=overlay.width=Math.round(w/scale);V=overlay.height=Math.round(h/scale);
   midX=U>>1;midY=V>>1;
 }
@@ -71,14 +71,10 @@ function paint(w,h,fn){const old=c,l=layer(w,h);on(l);fn();c=old;return l}
 function shadow(x,y,r,h=4){oval(x,y,r,h,'#16473649');oval(x,y-1,round(r*.7),max(1,h-2),'#193f374c')}
 function spark(x,y,size=2,ink='#fffee4'){box(x,y-size,1,size*2+1,ink);box(x-size+1,y,size*2-1,1,ink)}
 let time=0,camX=0,camY=0;
-// A campus step is 16 pixels along the main axis plus a 5-pixel rise.
-// The field, atlas, cursor, collisions and routes use the same lattice.
-const TILE=16, OX=582, OY=720, mapWidth=2192,mapHeight=2128;
-const gx=x=>OX+16*x, gy=y=>OY+16*y;
-const mx=(x,y)=>gx(x)+5*y, my=(x,y)=>gy(y)-5*x;
-function toTile(dx,dy){
-  return {x:round((16*dx-5*dy)/281),y:round((5*dx+16*dy)/281)}
-}
+// The plaza is the origin, 16 pixels per step. North is negative Y.
+const TILE=16,OX=416,OY=1024,mapWidth=1536,mapHeight=1280;
+const gx=x=>OX+TILE*x,gy=y=>OY+TILE*y,mx=gx,my=(_,y)=>gy(y);
+function toTile(dx,dy){return {x:round(dx/TILE),y:round(dy/TILE)}}
 const fixed=layer(mapWidth,mapHeight), scenery=[],blocked=new Set(),ripples=[],smoke=[],flutters=[],torches=[];
 const grid=(x,y)=>(y+64)*192+x+64;
 const dirs=[[0,1],[-1,0],[1,0],[0,-1]];
@@ -355,9 +351,9 @@ function drawHall(h){
   const top=floor(min(...outline.map(([x,y])=>my(x,y))))-rise-24;
   const w=ceil(max(...outline.map(([x,y])=>mx(x,y))))-left+12;
   const p=(x,y)=>[round(mx(x,y)-left),round(my(x,y)-top)];
-  const [rearCount,inset]=h.back||[2,34];
-  const ground=outline.map(([x,y],i)=>{
-    const [u,v]=p(x,y);return [u,v+(i<rearCount?inset:0)]
+  const back=min(...outline.map(t=>t[1]));
+  const ground=outline.map(([x,y])=>{
+    const [u,v]=p(x,y);return [u,v+(y<=back+.2?min(rise-1,29):0)]
   });
   area(outline.map(([x,y])=>[mx(x,y)+4,my(x,y)+6]),'#274c495d','#2e5a4544',8);
   const img=paint(w,base-top,()=>{
@@ -400,18 +396,31 @@ function drawHall(h){
     c.lineWidth=3;c.strokeStyle='#5390b3';c.stroke(outlinePath);
     c.clip(outlinePath);
     const tint=service==='shop'?['#235a77','#317c8e','#58a6a9','#4998a5','#31778b']:['#244364','#30639a','#4f90c8','#386fa4','#2b527b'];
-    const north=min(...outline.map(a=>a[1])),south=max(...outline.map(a=>a[1]));
+    const north=back,south=max(...outline.map(a=>a[1]));
     const west=min(...outline.map(a=>a[0])),east=max(...outline.map(a=>a[0]));
-    c.translate(OX-left,OY-top-rise);c.transform(1,-5/16,5/16,1,0,0);
+    c.translate(OX-left,OY-top-rise);
     const x=floor(west*16),y=floor(north*16),bw=ceil((east-west)*16),bh=ceil((south-north)*16);
     for(let k=-5;k<=bw+7;k++)box(x+k,y-4,1,bh+10,tint[(k+5)%5]);
     for(let k=2;k<bh;k+=7)box(x-4,y+k,bw+8,1,'#1e365077');
-    for(let k=0;k<bh;k+=39){
+    for(let k=0;k<bh;k+=49){
       box(x-5,y+k,bw+9,2,'#76b9db');box(x-5,y+k+2,bw+9,2,'#17334c')
     }
+    if(!service){
+      for(let col=0;col<2;col++){
+        let u=col===0?x+7:x+bw-13;
+        box(u,y+4,6,bh-8,'#182f47');
+        box(u+1,y+5,4,bh-11,'#7cc4d5');
+        box(u+1,y+5,1,bh-11,'#d5e7d4');
+        for(let k=0;k<bh-10;k+=8)box(u+1,y+7+k,4,2,'#37647e')
+      }
+      for(let v=y+22;v<y+bh-52;v+=76){
+        let u=round(x+bw/2);slab(u-11,v,23,13,tileBlue);
+        for(let i=0;i<3;i++)glazing(u-9+i*6,v+3,5,6,1)
+      }
+    }
     if(service){
-      for(let j=0;j<3;j++){
-        let u=x+14+j*(bw-28)/3;
+      for(let j=0;j<4;j++){
+        let u=x+14+j*(bw-28)/4;
         box(u,y+12,8,bh-24,'#284968');box(u+1,y+13,5,bh-26,'#98cfda');
         for(let k=0;k<bh-23;k+=12)box(u+1,y+12+k,6,2,'#346482')
       }
@@ -439,7 +448,7 @@ function drawHall(h){
       if(name)inscribe(u,v-28,name,cream,navy);
       else{oval(u,v-28,7,3,'#fff2bc');box(u-6,v-28,13,2,'#e98947');box(u-4,v-25,9,2,'#fff1cd')}
       for(let k of [-1,1]){
-        let xx=u+20*k,yy=v-round(6*k);
+        let xx=u+20*k,yy=v;
         slab(xx-6,yy-5,12,6,timber);
         for(let j=0;j<3;j++){tuft(xx-3+j*3,yy-6);flower(xx-3+j*3,yy-10+n(0,2),j%3,true)}
       }
@@ -513,54 +522,52 @@ function kiosk(){
 }
 
 // • plan
-// Site plan in campus tiles. North is up on screen. The school road runs E 17° N.
-// One outline for each building, including the two parts of the south block.
-const site=[
- [-8.6,-8.8],[-6.6,-18.8],[4.2,-21.4],[16,-21.4],[26.5,-19.7],[36,-15.7],
- [47.3,-4.9],[58.8,-4.9],[57.9,47.8],[54.9,47.9],[54.2,43.5],[46.2,44.2],
- [29.3,41.8],[28.8,61.8],[5.2,61.3],[1.6,2.7],[-8.6,3.3]
-];
+// Campus coordinates. The south entry is at (0,9), and negative y points up.
 const rectPts=(x,y,u,v)=>[[x,y],[u,y],[u,v],[x,v]];
+const site=[[-8.5,8.8],[-18.8,7.5],[-21.8,-4],[-21.8,-16],[-20,-27],[-16,-37],[-6,-47],[-6,-58],[47.8,-58],[47.8,-55],[44,-55],[44,-46],[42,-29],[62,-29],[62,-4.5],[34,-3.4],[29,-1.6],[14,-1.5],[7.5,-1.5],[7.5,9.5],[-7,9.5]];
 const halls=[
- {name:'实验楼',outline:rectPts(-6.3,-18.2,4.3,-14),back:[2,20],front:[-1,-14],floors:2},
- {name:'求是楼',outline:[[4.7,-21],[10.5,-21],[10.5,-19.9],[21.7,-19.9],[21.7,-18.2],[26.3,-18.2],[26.3,-14.7],[19.7,-14.7],[19.7,-16.3],[12,-16.3],[12,-14.9],[4.7,-14.9]],back:[6,22],front:[15.7,-16.3],floors:3,clock:true},
- {name:'综合楼',outline:[[32.1,-15.2],[36,-15.2],[37.6,-13.8],[37.6,-10.1],[42.7,-10.1],[43.8,-5.4],[32.5,-5.4]],back:[5,22],front:[38,-5.4],floors:2},
- {name:'行政楼',outline:rectPts(17.55,3.9,25.4,12.25),front:[21.5,12.25],floors:2},
- {name:'南大楼',outline:[[2.8,15.5],[6.4,15.5],[6.4,16.9],[14.7,16.9],[14.7,19.9],[7,19.9],[7,26.4],[3.1,26.4]],back:[4,28],front:[5,26.4],floors:2},
- {name:'',outline:[[17.4,17.2],[26.4,17.2],[26.4,23.7],[21.3,23.7],[21.3,19.6],[17.4,19.6]],back:[2,22],front:[23.85,23.7],floors:2},
- {name:'',outline:[[5.5,32.2],[13.4,32.2],[14,47.4],[5.9,47.4]],front:[10,47.4],floors:2,service:'inn'},
- {name:'体育馆',outline:rectPts(17.7,31.1,27.6,47.5),front:[23,47.5],floors:2,service:'shop'},
- {name:'宿舍',outline:rectPts(6.5,53.6,16,58.6),front:[11,58.6],floors:2},
- {name:'宿舍',outline:[[18.4,53.7],[27.6,53.7],[27.6,58.4],[19,58.4]],front:[23,58.4],floors:2}
+ {name:'实验楼',outline:rectPts(-18.9,-2.54,-14,6.4),front:[-16.5,6.4],floors:2,tag:[-16.45,0]},
+ {name:'求是楼',outline:[[-18.5,-26.4],[-14.75,-26.4],[-14.75,-19.7],[-16,-19.7],[-16,-12],[-14.7,-12],[-14.7,-5.16],[-21,-5.16],[-21,-10.5],[-20,-10.5],[-20,-21.65],[-18.5,-21.65]],front:[-17.8,-5.16],floors:3,clock:true,tag:[-17.85,-15.5]},
+ {name:'综合楼',outline:[[-10.2,-43.5],[-5.6,-43.5],[-5.6,-32.7],[-15.25,-32.7],[-15.25,-36.5],[-13.8,-37.7],[-10.2,-37.7]],front:[-10.6,-32.7],floors:2,tag:[-8.3,-39.5]},
+ {name:'行政楼',outline:rectPts(4,-25.65,12,-17.8),front:[8,-17.8],floors:2,tag:[8,-22.9]},
+ {name:'南大楼',outline:[[17.5,-14.7],[20.6,-14.7],[20.6,-7],[26.5,-7],[26.5,-3.3],[15.6,-3.3],[15.6,-6.4],[17.5,-6.4]],front:[21,-3.3],floors:2,tag:[19.4,-6.2]},
+ {name:'',outline:[[17.6,-26.2],[23.95,-26.2],[23.95,-21.05],[20,-21.05],[20,-17.65],[17.6,-17.65]],front:[21.4,-21.05],floors:2},
+ {name:'',outline:rectPts(32,-13.9,47.35,-5.75),front:[39.65,-5.75],floors:2,service:'inn'},
+ {name:'体育馆',outline:rectPts(31.55,-27.4,47.55,-17.7),front:[39.6,-17.7],floors:2,service:'shop',tag:[39.6,-23.25]},
+ {name:'宿舍',outline:rectPts(53.8,-15.3,59,-6.5),front:[56.4,-6.5],floors:2,tag:[56.4,-12]},
+ {name:'宿舍',outline:rectPts(53.8,-27.65,59,-18.35),front:[56.4,-18.35],floors:2,tag:[56.4,-24.1]}
 ];
-// Centerlines. Short jogs south of the island pavilion and above the gym are intentional.
 const roads=[
- [2.4,[[-14,0],[31,0]]],
- [1.85,[[-7.3,0],[-6.4,-12.2],[30.5,-12.4],[31,0],[30,29],[30,39.4]]],
- [1.75,[[5.45,-12.3],[6.2,0]]],[1.65,[[13,-12.3],[14.2,0]]],
- [1.7,[[3,0],[3.65,14.2],[6.1,14.2],[7,15.5],[16,15.5],[30.4,16]]],
- [1.6,[[11.2,0],[11.5,8.7]]],[1.5,[[21.7,0],[21.7,2.6]]],
- [1.9,[[16,0],[16,28],[16.8,48.8],[17.3,64.3]]],
- [1.9,[[4.3,29.2],[10,29.2],[12.5,30],[16,30],[30,29.2]]],
- [1.8,[[4.3,29.2],[4.6,48.7],[5.6,52.3],[27.6,52.3],[27.6,49.1],[4.9,49.1]]]
+ [2.75,[[0,12.5],[0,-31]]],
+ [1.9,[[0,7.75],[-12,7.75],[-12,-31],[39.5,-31]]],
+ [1.44,[[-19.1,-3.88],[-12,-3.88]]],
+ [1.8,[[-12,-5.8],[0,-5.8]]],[1.7,[[-12,-13],[0,-13]]],
+ [1.74,[[0,-3.1],[14,-3.1],[14,-5.6],[16,-7],[16,-31]]],
+ [1.62,[[0,-11.1],[8,-11.1]]],[1.43,[[0,-21.7],[2.7,-21.7]]],
+ [1.9,[[0,-16],[29.4,-16],[31.2,-16.45],[48,-16.45],[49.2,-16.8],[64.5,-16.8]]],
+ [1.75,[[29.55,-31],[29.55,-4.1],[49.2,-4.1],[52.2,-5.1],[52.2,-27.45],[49.2,-27.45],[49.2,-4.1]]]
 ];
-const streets=[
- [3.3,[[-36,0],[-8,0]]],
- [3.7,[[-17,-42],[-15,0],[-2,64.5],[-1,87]]],
- [3.6,[[60,-30],[60,7],[59,65],[58,91]]],
- [3.5,[[-2,64.5],[60,64.5],[88,66]]]
-];
+const streets=[[3.7,[[-35,14],[80,14]]],[3.65,[[-42,-60.9],[80,-60.9]]],[3.7,[[65,-80],[65,26]]],[3.3,[[0,14],[0,27]]]];
 const streams=[
- [1.38,[[28.45,-10.65],[28.5,3],[28,14],[27.7,16.4],[27.8,25.7],[26.4,27],[11,27.8]]],
- [1.22,[[22.1,2.8],[28.5,2.8]]],[1.22,[[12,12.45],[17,13.6],[28,14]]]
+ [1.64,[[-10.6,-28.5],[25.95,-28.5],[27.7,-26.8],[27.7,-11.2]]],
+ [1.35,[[2.65,-22],[2.65,-28.5]]],[1.31,[[12.75,-11.6],[13.85,-17.15],[13.85,-28.5]]]
 ];
-const pond=[[8.35,9.5],[12.6,9.5],[13,7.1],[15.6,7.1],[15.7,13.9],[8.35,13.3]];
-const bridges=[[28.5,0,'清溪桥',false],[28,16,'越秀桥',false],[16,13.5,'存心桥',true],[16,27.5,'宝界桥',true]];
-const courts=Array.from({length:4},(_,i)=>[33.35+5.94*i,-4.05,5.25,9.05]);
-const stadium={x:45.25,y:23.55,r:10.05,straight:9.35};
-const garden=rectPts(18.4,-11.2,26.05,-1.4);
-const busStops=[[-8.5,18.2],[-12.1,31.4]];
-const blooms=[[3,-4],[-2,-8],[19,-7],[41,-12],[5,11],[11,23],[32,24],[28,50],[7,60],[56,40],[32,5],[-6,3]];
+const pond=[[8.2,-15.4],[14.15,-15.4],[13.55,-8.6],[9.5,-8.6],[9.5,-12.7],[8.2,-12.7]];
+const bridges=[[0,-28.5,'清溪桥',true],[16,-28.5,'越秀桥',true],[13.8,-16,'存心桥',false],[27.7,-16,'宝界桥',false]];
+const courts=Array.from({length:4},(_,i)=>[-5,-38.75-5.94*i,8.35,5.25]);
+const stadium={x:23.75,y:-45.25,r:10.05,straight:9.35};
+const garden=rectPts(-11,-26.35,-1.8,-18.3);
+const busStops=[[19,11.3],[31,16.6]];
+const blooms=[[-8,2],[-4,2],[-4,-8],[4,-9],[-7,-16],[3,-18],[-9,-23],[-12,-40],[6,-33],[43,-34],[31,-33],[41,-56],[60,-22],[47,-2],[15,-22],[23,-12],[-8,10],[8,10]];
+const doorstep=h=>[round(h.front[0]),ceil(h.front[1]+.6)];
+const sights=[
+ {name:'操场',tag:[23.75,-52.3],dest:[23,-42]},
+ {name:'篮球场',tag:[-1,-45.22],dest:[-1,-42]},
+ {name:'御碑亭',service:'well',tag:[-5.48,-24.3],dest:[-5,-20]},
+ {name:'岛亭',service:'isle',tag:[10.35,-11.8],dest:[7,-11]},
+ {name:'南门',tag:[0,11.15],dest:[0,2]},
+ ...halls.filter(h=>h.name).map(h=>({...h,dest:doorstep(h)}))
+];
 function inside(x,y,points){
   let result=false;
   for(let i=0,j=points.length-1;i<points.length;j=i++){
@@ -583,7 +590,7 @@ function bridgeAt(x,y){
   return bridges.find(([u,v,,alongY])=>abs(x-u)<(alongY?1.15:1.95)&&abs(y-v)<(alongY?1.7:1.04))
 }
 function bounds(x,y){
-  return inside(x,y,site)||(abs(y)<=1&&x>=-12&&x<=-7)||(y>=61&&y<=63&&x>=16&&x<=18)
+  return inside(x,y,site)||(abs(x)<=1&&y>=9&&y<=12)||(x>61&&x<64&&y===-17)
 }
 function terrainBlocks(x,y){
   if(halls.some(h=>inside(x,y,h.outline)))return true;
@@ -611,11 +618,11 @@ function ribbons(paths,ink,extra=0){
 function turf(){
   // Fine grass variation is baked once, so the same tiles don't shimmer as the camera pans.
   box(0,0,mapWidth,mapHeight,'#79ce58');
-  for(let i=0;i<19300;i++){
+  for(let i=0;i<8400;i++){
     let x=n(0,mapWidth),y=n(0,mapHeight);
     oval(x,y,n(3,17),n(1,6),pick(['#72c957','#85d55a','#7cd25a','#8bd85b','#6ec459']))
   }
-  for(let i=0;i<219300;i++){
+  for(let i=0;i<28400;i++){
     let x=n(0,mapWidth),y=n(0,mapHeight);
     if(i%5===0)tuft(x,y,herbColors,n(1,3));
     else {box(x,y,n(1,4),1,pick(['#a2e769','#9add5f','#67bd55','#60b74f']));d(x+2,y-1,'#a3e967')}
@@ -642,10 +649,11 @@ function walks(){
   area(garden,'#61bc5b','#5c9650',.27);
   const edging=[[.66,'#61994e'],[.48,'#819780'],[.32,'#eae4c6'],[.15,'#b6ac93'],[0,paver]];
   for(let [t,ink] of edging)ribbons(roads,ink,t);
-  // The gate is on the western approach. Widen only the forecourt.
-  area(rectPts(-8.9,-5,-5.3,-1.5),paver);
-  area([[-9,-1.7],[-4,-1.7],[-1,-1.15],[4,-1.15],[4,1.22],[-9,1.45]],paver);
-  for(let h of halls)area(h.outline,'#6f985a','#afbb8c',.55);
+  area(rectPts(-5.8,5,5.8,10.1),paver);
+  area(rectPts(-2,8,2,12.5),paver);
+  area(rectPts(-7.4,-22,-3.65,-18.5),paver);
+  for(let j of [-1,1])for(let i=0;i<6;i++)area(rectPts(j*(2.9+i*.49),12.45,j*(3.16+i*.49),15.64),'#f5efcc');
+    for(let h of halls)area(h.outline,'#6f985a','#afbb8c',.55);
   c.restore()
 }
 function canal(){
@@ -659,7 +667,7 @@ function canal(){
   c.save();c.setTransform(16,0,0,16,OX,OY);
   for(const [t,col] of [[.68,'#476358'],[.54,'#f8edc5'],[.4,'#d8d1aa'],[.27,'#686d6a'],[.16,'#24727f'],[0,'#89e3dd'],[-.18,'#55cbcf'],[-.42,water]]){
     ribbons(streams,col,t);
-    const p=pond.map(([x,y])=>[x+(x<12?-1:1)*t/2,y+(y<11?-1:1)*t/2]);
+    const p=pond.map(([x,y])=>[x+(x<11?-1:1)*t/2,y+(y< -12?-1:1)*t/2]);
     area(p,col)
   }
   c.restore();
@@ -715,7 +723,10 @@ function capsule(x,y,r,h){
 // Draw the same four courts and oval on the field and in the travel atlas.
 function athletics(small=false){
   c.save();
-  for(const [x,y,w,h] of courts){
+  // Draw the lines in the long-axis coordinate system of the field.
+  c.rotate(-PI/2);
+  for(const [left,top,width,height] of courts){
+    const x=-top-height,y=left,w=height,h=width;
     c.fillStyle='#966451';c.fillRect(x,y,w,h);
     c.fillStyle='#df7954';c.fillRect(x+.08,y+.08,w-.16,h-.16);
     c.fillStyle='#25987d';c.fillRect(x+.26,y+.42,w-.52,h-.84);
@@ -733,7 +744,7 @@ function athletics(small=false){
       c.beginPath();c.ellipse(u,b+.27,.22,.14,0,0,2*PI);c.stroke()
     }
   }
-  const {x,y,r,straight:h}=stadium;
+  const {r,straight:h}=stadium,x=-stadium.y,y=stadium.x;
   const f=(radius,col)=>{c.fillStyle=col;c.fill(capsule(x,y,radius,h))};
   const track=small?'#cf6446':'#d4654a';
   f(r+.23,'#83674b');f(r+.14,'#f2ce91');f(r,track);
@@ -771,42 +782,73 @@ function athletics(small=false){
   c.restore()
 }
 const paved=new Set();
-function generate(){
-  seed=3941;
-  const plane=layer(mapWidth,mapHeight);on(plane);turf();walks();canal();
-  c.save();c.setTransform(16,0,0,16,OX,OY);athletics();c.restore();
-  for(const b of bridges)stoneBridge(...b);
-  on(fixed);box(0,0,mapWidth,mapHeight,'#57934a');
-  c.save();c.translate(OX,OY);c.transform(1,-5/16,5/16,1,0,0);c.drawImage(plane,-OX,-OY);c.restore();
-  plane.width=1;
-  for(let y=-23;y<65;y++)for(let x=-13;x<60;x++){
-    if(!bounds(x,y))continue;
-    if(terrainBlocks(x,y))block(x,y);
-    else if(nearLine(x,y,roads,.1)||bridgeAt(x,y))paved.add(grid(x,y))
+function bench(x,y){
+  const u=gx(x),v=gy(y);
+  shadow(u,v+4,17,4);block(x,y);
+  for(let i of [-1,1]){
+    box(u+i*10-1,v-5,3,13,'#374853');box(u+i*10,v-4,1,12,'#79837e')
   }
-  dressing();
-  const ink=()=>{for(const draw of plaques)draw()};
-  document.fonts.load('12px Bell','上海市高桥中学').then(ink,ink);
-  scenery.sort((a,b)=>a.z-b.z)
+  for(let h of [-9,-5,0,3]){
+    cut(u-14,v+h,29,4,'#5e3b32',1);box(u-13,v+h,27,2,'#d57946');box(u-12,v+h,25,1,'#ffbf6d');
+    for(let j of [-11,11])d(u+j,v+h+1,'#79432b')
+  }
 }
-function dressing(){
+function lamppost(x,y){
+  const u=gx(x),v=gy(y);block(x,y);
+  shadow(u+1,v,6,3);
+  const l=paint(18,38,()=>{
+    box(7,13,4,23,navy);box(8,12,1,21,'#629294');
+    for(let i of [32,14]){cut(5,i,8,5,navy,1);box(6,i,6,1,'#e9b968')}
+    cut(3,4,12,11,navy,2);box(5,6,8,7,'#ffcb57');box(6,6,6,6,'#fffbad');box(8,5,1,9,'#a06538');
+    for(let j=0;j<5;j++)box(7-j,1+j,4+j*2,1,j===2?'#528494':navy);
+    box(2,5,14,2,'#345875');box(8,0,2,2,gold)
+  });prop(u,v+2,l);
+}
+function dress(){
   const trees=greens.map((p,i)=>Array.from({length:3},(_,j)=>growTree(i,j%2)));
-  const bushes=greens.map(p=>[bushArt(p,false),bushArt(p,true)]);
+  const shrubs=greens.map(p=>[bushArt(p,false),bushArt(p,true)]);
   function tree(x,y,t=pick([0,0,1,1,2]),outside=false){
-    let a=mx(x,y),b=my(x,y)+7;
+    const a=gx(x),b=gy(y)+7;
     shadow(a+3,b-2,22,7);prop(a,b,pick(trees[t]),b-5);
     if(!outside)block(round(x),round(y))
   }
   function bush(x,y,k=0){
-    shadow(mx(x,y),my(x,y)+5,11,3);prop(mx(x,y),my(x,y)+7,bushes[pick([0,1,3])][k]);
-    block(x,y)
+    shadow(gx(x),gy(y)+5,11,3);prop(gx(x),gy(y)+7,shrubs[pick([0,1,3])][k]);block(x,y)
   }
-  // Trees soften the outside edge without changing the asymmetric site boundary.
-  for(let y=-47;y<=86;y+=1.86)for(let x=-38;x<90;x+=1.91){
-    const u=x+rand()*.75,v=y+rand()*.82;
-    if(!bounds(u,v)&&!bounds(u-1.55,v)&&!bounds(u+1.55,v)&&!bounds(u,v-2.4)&&!bounds(u,v+1.5)
-       &&!nearLine(u,v,streets,1.4)&&!nearLine(u,v,roads,1))
+  for(let y=-65;y<=20;y+=1.78)for(let x=-28;x<73;x+=1.84){
+    const u=x+rand()*.77,v=y+rand()*.84;
+    if(!bounds(u,v)&&!bounds(u-1.35,v)&&!bounds(u+1.35,v)&&!bounds(u,v-2.4)&&!bounds(u,v+1.2)
+       &&!nearLine(u,v,streets,1.45)&&!nearLine(u,v,roads,1.8))
       tree(u,v,pick([0,1,2,2,4]),true)
+  }
+  for(let h of halls)drawHall(h);
+  // South gate and the two pavilions.
+  let x=gx(0),y=gy(9)+5;
+  shadow(x,y,101,9);prop(x,y,entryArch(),y-5);
+  block(-6,5,5,5);block(2,5,5,5);
+  for(let [u,v,tablet] of [[-5.5,-21,true],[11,-10,false]]){
+    shadow(gx(u),gy(v)+3,37,7);
+    prop(gx(u),gy(v)+6,belvedere(tablet));block(round(u)-2,v-3,5,4)
+  }
+  shadow(gx(5),gy(-5.2),32,6);prop(gx(5),gy(-5.2)+5,kiosk());block(3,-7,5,3);
+  for(let [a,b] of blooms)cherry(a,b);
+  for(let [a,b] of [[-9,-24],[8,-26],[5,-14],[26,-11],[23,-25],[2,-24]])willow(a,b);
+  for(let [a,b] of [[-9,5],[-6,5],[-4,-3],[-9,-3],[-8,-7],[-9,-11],[-9,-17],[-10,-21],[-16,-29],[-14,-28],[-6,-27],[-3,-27],[5,-1],[6,1],[9,-1],[12,-2],[11,-6],[21,-9],[24,-25],[25,-22],[26,-8],[31,-3],[46,-3],[45,-33],[40,-33],[18,-33],[14,-33],[11,-33],[7,-33],[34,-33],[29,-33],[45,-45],[45,-48],[45,-51],[42,-55],[46,-55],[47,-57],[60,-9],[60,-12],[61,-26],[32,-1]])tree(a,b);
+  for(let x=6;x<=39;x+=2.44)tree(x,-56.35,pick([0,1,2]));
+  for(let [u,v,k] of [[-10,0],[-7,-4],[-3,-6,1],[-3,5],[-2,-3],[-9,-14],[-7,-17],[-3,-17],[5,-7,1],[2,-6],[2,-3,1],[2,-14],[13,-7,1],[11,-4],[16,-9,1],[23,-9],[24,-18],[25,-23],[25,-3],[48,-4],[40,-3],[55,-5],[60,-17],[53,-8],[10,-56],[42,-39],[39,-35],[34,-35],[30,-35],[21,-34]])bush(u,v,k);
+  for(let [x,y] of [[-7,-2],[-10,-18],[8,-5],[7,-14],[22,-10],[25,-20],[27,-5],[44,-35],[42,-52],[5,-37],[12,-33],[23,-33],[37,-3],[55,-5]])bench(x,y);
+  for(let [x,y] of [[-2,4],[2,4],[-2,-5],[2,-9],[-2,-15],[2,-19],[-2,-27],[2,-27],[6,-30],[13,-30],[20,-30],[28,-30],[18,-15],[26,-15],[32,-15],[47,-15],[51,-19],[51,-10],[-7,9],[7,9],[-13,-7],[-13,5],[30,-5]])lamppost(x,y);
+  for(let [u,v,j=3,k=2] of [[-10,-6],[-6,-4,1],[-4,-2,2],[-6,2,0],[-3,3,0],[10,-2,3],[3,-2,0],[5,2,1],[3,5,0],[-3,5],[12,-5,2,4],[10,-8],[13,-4,1],[17,-3],[15,-9],[23,-8,0],[23,-9],[26,-8],[24,-12],[7,-14],[13,-13,2],[10,-26],[6,-26],[2,-25],[24,-26],[25,-25],[34,-34,1],[29,-33,1],[32,-35],[43,-38],[42,-52],[17,-27],[19,-2],[9,8],[40,-3],[28,-7],[54,-5],[-10,6],[48,-26]]){
+    bed(gx(u),gy(v),42,20,j,k)
+  }
+  for(let [u,v] of [[-2,-1],[4,1],[8,-3],[-8,-5],[12,-5],[9,-18],[7,-18],[25,-8],[40,-34],[30,-14],[26,-10],[-9,-18]]){
+    stone(gx(u),gy(v),5);stone(gx(u)+5,gy(v)+2,3);tuft(gx(u)-7,gy(v)+3)
+  }
+  for(let side of [-1,1]){
+    for(let h of [1.6,-3.3,-8.4,-13.4,-18.8,-24.1])bed(gx(side*2.2),gy(h),16,23,side<0?2:3,1)
+  }
+  for(let [x,y] of [[-21,-45],[57,-33],[39,6],[33,8],[54,4],[23,5],[11,7],[62,-37],[60,7],[-22,11]]){
+    const l=scenery.length;cherry(x,y);scenery[l].z=mapHeight*2;
   }
   for(const [x,y] of busStops){
     const stop=paint(22,37,()=>{
@@ -814,49 +856,69 @@ function dressing(){
       cut(0,0,22,22,'#1b3a5e',3);cut(1,1,20,20,'#fff3d8',3);cut(2,2,18,18,'#267eae',2);
       cut(5,5,12,10,'#fff8d6',1);box(6,6,10,5,'#22466c');box(10,6,1,5,'#fff8d6');
       for(let i of [6,14]){box(i,13,2,2,'#ffbc56');box(i,15,2,2,cream)}
+    });prop(gx(x),gy(y),stop,gy(y)+65)
+  }
+}
+function generate(){
+  seed=3941;on(fixed);turf();walks();canal();
+  c.save();c.setTransform(16,0,0,16,OX,OY);athletics();c.restore();
+  for(const b of bridges)stoneBridge(...b);
+  fieldDetails();
+  for(let y=-59;y<14;y++)for(let x=-23;x<65;x++){
+    if(!bounds(x,y))continue;
+    if(terrainBlocks(x,y))block(x,y);
+    else if(nearLine(x,y,roads,.1)||bridgeAt(x,y))paved.add(grid(x,y))
+  }
+  dress();
+  for(let col of [8,16,24,32,40]){
+    const lamp=paint(39,51,()=>{
+      const a=19,b=50;
+      box(a-2,b-41,5,41,'#234556');box(a-1,b-39,2,37,'#91a5a2');
+      cut(a-18,b-50,37,18,navy,3);cut(a-16,b-48,33,14,'#758da1',2);
+      for(let i=0;i<5;i++)for(let j=0;j<2;j++){
+        box(a-14+i*6,b-47+j*6,5,5,'#36577a');box(a-14+i*6,b-47+j*6,4,4,'#fff0b9');
+        box(a-14+i*6,b-47+j*6,4,1,'#fffdee')
+      }
     });
-    prop(mx(x,y),my(x,y),stop,my(x,y)+57)
+    prop(gx(col),gy(-55.72),lamp);block(col,-56)
   }
-  for(let h of halls)drawHall(h);
-  // Entry portico above the west approach.
-  let x=mx(-6.6,-2.25),y=my(-6.6,-2.25)+6;
-  shadow(x,y,101,9);prop(x,y,entryArch(),y-5);
-  block(-11,-5,3,4);block(-5,-5,4,3);
-  for(let [u,v,tablet] of [[22,-4,true],[11,11,false]]){
-    shadow(mx(u,v),my(u,v)+3,37,7);
-    prop(mx(u,v),my(u,v)+6,belvedere(tablet));block(u-2,v-3,5,4)
+  const ink=()=>{for(const draw of plaques)draw()};
+  document.fonts.load('12px Bell','上海市高桥中学').then(ink,ink);
+  scenery.sort((a,b)=>a.z-b.z)
+}
+function fieldDetails(){
+  const y=gy(stadium.y),x=gx(stadium.x);
+  for(let side of [-1,1]){
+    const a=round(x+side*10.32*16);
+    box(a-1,y-20,5,40,'#324858');box(a,y-19,3,38,'#fff4d8');
+    for(let k=0;k<4;k++)box(a+1,y-18+k*10,2,6,'#da684c');
+    let fx=x+side*8.3*16;
+    for(let i=0;i<5;i++){
+      const fy=round(y+side*(8.6+i*.29)*16);
+      box(fx,fy,2,5,'#fff2d8');box(fx+8,fy,4,1,'#ffd398');
+    }
   }
-  shadow(mx(6,5),my(6,5)+3,32,6);
-  prop(mx(6,5),my(6,5)+6,kiosk());block(4,4,5,2);
-  for(let [a,b] of blooms)cherry(a,b);
-  for(let [a,b] of [[27,-7],[26,6],[8,12],[18,25],[25,-2],[56,12]])willow(a,b);
-  for(let [a,b] of [[-6,-9],[-5,-7],[-3,-6],[0,-6],[2,-9],[-4,3],[8,-9],[11,-7],[9,-3],[17,-8],[24,-10],[28,-15],[29,-18],[31,-16],[31,-14],[9,5],[6,12],[9,22],[14,24],[22,26],[33,32],[32,20],[33,17],[32,11],[35,7],[56,17],[57,20],[57,24],[57,28],[57,31],[51,42],[32,39],[37,40],[29,37],[29,44],[13,60],[26,60]])tree(a,b);
-  for(let [u,v,j] of [[-11,2,1],[-6,2],[-1,-2],[-2,2],[2,-2],[5,-2,1],[7,2,1],[9,3],[13,6],[18,-5],[19,-2],[24,-8,1],[24,-2],[27,-4],[9,-5],[7,-6],[14,22],[21,25],[24,26],[33,9],[34,13],[33,27],[35,37],[39,40,1],[56,10],[55,36],[54,42],[24,51,1],[15,57]])bush(u,v,j);
-  for(let [u,v,j=3,k=2] of [[-10,-2],[-1,-3,1],[-4,2,2],[-6,2,0],[-1,2,0],[10,28,3],[3,-2,0],[1,2],[5,2,0],[9,-2],[4,-8,2,4],[10,-9],[12,-4,1],[17,-4],[18,-2],[23,-2,0],[23,-9],[26,-8],[27,5],[10,6],[13,3,2],[17,2],[8,23,1],[13,26],[21,22],[25,25],[34,17,1],[33,21,1],[38,38],[44,43],[51,42],[56,35,1],[19,51],[9,51],[26,60],[28,42]]){
-    bed(mx(u,v),my(u,v),34,18,j,k)
-  }
-  for(let [u,v] of [[-2,1],[1,-2],[8,2],[11,-5],[17,2],[24,-9],[25,-3],[21,26],[13,24],[33,10],[32,25],[36,37],[57,9],[53,41],[11,60]]){
-    stone(mx(u,v),my(u,v),5);stone(mx(u,v)+5,my(u,v)+2,3);tuft(mx(u,v)-7,my(u,v)+3)
+  for(let [left,top,width,height] of courts){
+    let v=gy(top+height/2);
+    for(let h of [-1,1]){
+      const u=gx(left+width/2+h*3.71);
+      box(u-3,v-9,7,17,'#263d59');box(u-2,v-8,5,15,'#e7f6df');
+      oval(u-h*4,v,5,5,'#8b4132');oval(u-h*4,v,4,4,'#ed7036');oval(u-h*4,v,3,3,'#fff5d0');oval(u-h*4,v,2,2,'#558896')
+    }
   }
 }
 
 // • atlas
 // Label anchors are separate from the destination doors. Both use campus tiles.
 let mapCursor=null,planImage=null;
-const mapLabels=[
-  [-1,-16.1,'实验楼',null,-1,-13],[15,-18,'求是楼',null,16,-13],[38,-9,'综合楼',null,38,-5],
-  [45,.4,'篮球场',null,46,2],[22,-6.2,'御碑亭','well'],[-8,-3.2,'西校门',null,-6,0],
-  [10,10.7,'岛亭','isle'],[21.8,8.8,'行政楼',null,16,8],[4.6,22.5,'南大楼',null,8,24],
-  [45.2,29,'田径场',null,45,28],[22.5,39.5,'体育馆','shop'],
-  [11,56.7,'宿舍',null,11,59],[23.1,56.2,'宿舍',null,23,59]
-];
+const mapLabels=sights.map(({tag,name,service,dest})=>[...tag,name,service||null,...dest]);
 function openMap(){
   stop();mode='map';resize();menu='';toastT=0;mapCursor={x:P.x,y:P.y,show:false};cue('ok')
 }
 function mapKey(j){
-  const x=clamp(mapCursor.x+dirs[j][0],-12,58),y=clamp(mapCursor.y+dirs[j][1],-21,63);
-  const u=mx(x,y)-OX+atlasBox.left,v=my(x,y)-OY+atlasBox.top;
-  if(u>16&&u<atlasBox.w-16&&v>16&&v<atlasBox.h-16)mapCursor={x,y,show:true}
+  const x=clamp(mapCursor.x+dirs[j][0],-22,63),y=clamp(mapCursor.y+dirs[j][1],-58,12);
+  const u=gx(x),v=gy(y);
+  if(u>16&&u<mapWidth-16&&v>16&&v<mapHeight-16)mapCursor={x,y,show:true}
 }
 function mapSelect(x=mapCursor.x,y=mapCursor.y,label=null){
   closeMenu();
@@ -867,61 +929,41 @@ function mapSelect(x=mapCursor.x,y=mapCursor.y,label=null){
   if(hall?.service){
     const e=find(hall.service);go(e.x,e.y,e);return
   }
-  if(hall){go(round(hall.front[0]),ceil(hall.front[1]+.5));return}
+  if(hall){go(...doorstep(hall));return}
   if(x!==P.x||y!==P.y)go(x,y)
 }
 function mapChest(x,y){
   cut(x-4,y-3,9,7,'#633733',1);box(x-3,y-2,7,5,'#e48630');box(x-3,y,7,1,'#4f382c');box(x-1,y-1,3,3,gold)
 }
-const atlasBox={w:1512,h:1548,left:286,top:532};
-function atlasBase(w,h,k){
+// Use the actual campus art so the outlines, paths and bridges agree with the world.
+function atlasBase(w,h){
+  const campus=paint(mapWidth,mapHeight,()=>{
+    c.drawImage(fixed,0,0);
+    for(const item of scenery)c.drawImage(item.p,item.x,item.y)
+  });
   return paint(w,h,()=>{
-    box(0,0,w,h,'#457957');
-    for(let i=0;i<w*h/50;i++){
-      let x=hash(i,71)*w,y=hash(i,72)*h;
-      oval(x,y,4,4,'#326b51');oval(x,y-1,3,3,i%3?'#58974d':'#4a8d59');d(x-1,y-3,'#96bf61')
-    }
-    c.save();c.translate(k*atlasBox.left,k*atlasBox.top);c.transform(16*k,-5*k,5*k,16*k,0,0);
-    ribbons(streets,'#cfcbab',1.5);ribbons(streets,'#8c989e');
-    c.setLineDash([1.2,1.2]);ribbons(streets.map(([,pts])=>[.19,pts]),'#eee5c4');c.setLineDash([]);
-    area(site,'#bbd779','#275e4b',.93);area(site,null,'#eedb89',.42);
-    area(garden,'#64ac6c');
-    ribbons(roads,'#a99d78',.5);ribbons(roads,'#fff2cf');
-    ribbons(streams,'#418693',.6);area(pond,'#45b6d3','#418693',.7);
-    ribbons(streams,'#45b6d3');
-    athletics(true);
-    for(let hall of halls){
-      const roof=hall.outline,edge=hall.service==='shop'?'#39877f':'#36628a';
-      area(roof.map(([x,y])=>[x,y+.7]),'#fff2cb','#775947',.38);
-      area(roof,edge,'#1a435f',.23);
-      c.save();c.clip(trace(roof,true));
-      for(let i=-24;i<=61;i++){
-        c.fillStyle='rgba(178,226,240,.28)';c.fillRect(-9,i,72,.24)
-      }
-      c.restore()
-    }
-    for(let [x,y,,alongY] of bridges){
-      c.save();c.translate(x,y);if(alongY)c.rotate(PI/2);
-      area(rectPts(-1.8,-.98,1.8,.98),'#fff5da','#694a37',.48);
-      ribbons([[.19,[[-1.85,-.65],[1.85,-.65]]],[.19,[[-1.85,.65],[1.85,.65]]]],'#c59058');
-      c.restore()
-    }
-    for(let [x,y] of [[22,-5],[11,10]]){
-      area([[x-2,y-1],[x,y-2],[x+2,y-1],[x+2,y+1],[x,y+2],[x-2,y+1]],'#33618a','#fbebbc',.48)
-    }
-    area(rectPts(-9,-3.7,-4,-1.9),'#37587b','#faf3dc',.48);
-    for(let [x,y] of blooms){
-      c.fillStyle='#bb6177';c.beginPath();c.arc(x,y,.94,0,PI*2);c.fill();
-      c.fillStyle='#ffb4bd';c.beginPath();c.arc(x,y-.3,.81,0,PI*2);c.fill()
-    }
-    c.restore()
+    c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+    c.drawImage(campus,0,0,w,h);
+    c.imageSmoothingEnabled=false;
+    box(0,0,w,h,'#122e4011')
   })
 }
+function compass(x,y){
+  oval(x,y,17,17,navy);oval(x,y,16,16,gold);oval(x,y,15,15,night);
+  for(let j=0;j<4;j++){
+    c.save();c.translate(x,y);c.rotate(j*PI/2);
+    const len=j===0?14:j===2?12:10;
+    area([[-3,0],[0,-len],[3,0]],j?'#aed3d7':'#f55d41');
+    area([[-3,0],[0,-len],[0,0]],j?cream:'#ffac55');c.restore()
+  }
+  diamond(x,y,navy,4);diamond(x,y,gold,2);
+  text('北',x,y-25,white,'center');text('南',x,y+26,white,'center')
+}
 function atlasLayout(){
-  const k=min((U-30)/atlasBox.w,(V-73)/atlasBox.h,.32);
-  let mw=round(atlasBox.w*k),mh=round(atlasBox.h*k),a=midX-floor(mw/2),b=midY-floor(mh/2);
-  const X=(x,y)=>round(a+(mx(x,y)-OX+atlasBox.left)*k);
-  const Y=(x,y)=>round(b+(my(x,y)-OY+atlasBox.top)*k);
+  const k=min((U-30)/mapWidth,(V-73)/mapHeight,.40);
+  let mw=round(mapWidth*k),mh=round(mapHeight*k),a=midX-floor(mw/2),b=midY-floor(mh/2);
+  const X=x=>round(a+gx(x)*k);
+  const Y=(_,y)=>round(b+gy(y)*k);
   return {a,b,k,mw,mh,X,Y}
 }
 function mapHUD(){
@@ -930,28 +972,24 @@ function mapHUD(){
   ico('map',a+12,b-15);text('高桥中学 · 校园图',midX,b-15,gold,'center');ico('close',r-8,b-15);
   hit(r-24,b-32,31,31,closeMenu,'close');
   cut(a-2,b-2,mw+4,mh+4,'#a0ab8d',2);
-  if(!planImage||planImage.width!==mw||planImage.height!==mh)planImage=atlasBase(mw,mh,k);
+  if(!planImage||planImage.width!==mw||planImage.height!==mh)planImage=atlasBase(mw,mh);
   c.drawImage(planImage,a,b);
-  // Outside streets give the map its bearings.
-  function streetName(name,x,y,angle){
-    c.save();c.translate(X(x,y),Y(x,y));c.rotate(angle);
-    text(name,0,0,'#ffefc5','center');c.restore()
-  }
-  streetName('季景北路',-8,34,1.065);
-  streetName('学后街',60,10,1.267);
-  for(const [x,y] of busStops){
-    let u=X(x,y),v=Y(x,y);
-    cut(u-5,v-6,10,12,'#f6ffdb',2);cut(u-4,v-5,8,10,'#267eae',1);
-    box(u-3,v-3,6,3,white);box(u-3,v+1,2,1,cream);box(u+1,v+1,2,1,cream)
+  compass(X(55,-49),Y(55,-49));
+  if(mw>=350){
+    text('季景北路',X(22,14),Y(22,14),cream,'center');
+    text('学后街',X(23,-60.9),Y(23,-60.9),cream,'center')
   }
   const labels=[];
   for(let label of mapLabels){
     const [x,y,t]=label,u=X(x,y),v=Y(x,y),w=tw(t)+5;
-    if(mh<260&&['篮球场','西校门','行政楼'].includes(t))continue;
+    if(mh<220&&['篮球场','行政楼','南大楼'].includes(t))continue;
     labels.push({u,v,w,label});
-    cut(u-floor(w/2),v-7,w,14,'#173548e5',2);text(t,u,v,white,'center')
+    const focus=t==='南门'||t==='操场';
+    cut(u-floor(w/2)-1,v-8,w+2,16,navy,3);
+    cut(u-floor(w/2),v-7,w,14,focus?'#85472f':'#254356',2);
+    text(t,u,v,focus?'#ffe18b':white,'center')
   }
-  const meals=[[6,5,'moon'],[10,40,'inn']];
+  const meals=[[6,-7,'moon'],[39.6,-10,'inn']];
   for(const [x,y] of meals){
     const u=X(x,y),v=Y(x,y);
     cut(u-6,v-5,13,11,navy,3);box(u-4,v-1,9,2,'#ffaf45');box(u-3,v+1,7,2,cream);
@@ -989,172 +1027,235 @@ function mapHUD(){
     const meal=meals.find(([x,y])=>abs(X(x,y)-pt.x)<=6&&abs(Y(x,y)-pt.y)<=6);
     if(meal){const e=find(meal[2]);closeMenu();go(e.x,e.y,e);return}
     const pick=labels.find(t=>abs(t.u-pt.x)<=t.w/2&&abs(t.v-pt.y)<=7);
-    const tile=toTile((pt.x-a)/k-atlasBox.left,(pt.y-b)/k-atlasBox.top);
+    const tile=toTile((pt.x-a)/k-OX,(pt.y-b)/k-OY);
     mapSelect(tile.x,tile.y,pick?.label)
   },'atlas')
 }
 
 // • cast
-const heroInk={
- K:'#211f34',D:'#343050',h:'#443443',H:'#713e35',b:'#a65437',r:'#d27941',s:'#ffb451',
- A:'#ffda45',G:'#e68c26',L:'#fff89c',R:'#b22432',C:'#ee3e32',P:'#ff7644',
- t:'#bd673f',p:'#f6a965',f:'#ffda91',w:'#ffedbd',W:'#fffbee',i:'#56669a',
- B:'#25437d',a:'#2775b3',u:'#4ebae3',Y:'#f4c661',S:'#af6040',o:'#75422f'
+// 32×34 sprites. All students share the same tracksuit, including side and rear views.
+const schoolInk={
+  K:'#13192e',h:'#262438',H:'#383045',b:'#564151',r:'#7a5653',s:'#ae7870',
+  t:'#b35d49',p:'#ee9969',f:'#ffce93',w:'#ffe5b2',c:'#ed8561',
+  D:'#122344',N:'#193260',B:'#23437d',a:'#325798',u:'#5088c2',
+  W:'#fffdf2',g:'#d4edf4',G:'#93b6cb',i:'#67899e',
+  Y:'#ffcd54',L:'#fff4a0',R:'#96384a',C:'#eb5751',o:'#75422f'
 };
-const heroHead=[
-'..........KK....K.....',
-'......KKKKrHKKKKbK....',
-'...KKKbrbrrrbHbrbK.K..',
-'..KHbrrsrrssrrrbbKKbK.',
-'...KbrbbrrrrrbbrrbbHK.',
-'..KbbbHbbbbbHbbbbbHHK.',
-'.KHHHHHHHbHHHHbHHHHK..',
-'..KGAALLLLAAAAAAGGKK..',
-'.KHGGAAGGAAAAGAGGHHHK.',
-'KHHbHbHtHHHttKHtHbHHK.',
-'KHHHHPppKHHpppKtHHHHK.',
-'.KHHpfffwHfffffpHKHK..',
-'.KtpffKKfffffKKffptK..',
-'.KppfwKKfffffKKfftpK..',
-'..KtpfDDfffffDDfptK...',
-'...KHtpfwfffffppHK....',
-'.....KRtpppppptKK.....',
-'....KPRCCRRRCCCPK.....',
-'...KCRRPPCCCCRRRK.....'
+const studentFront=[
+ '........K....KK.......',
+ '......KKbKKKKbHKK.....',
+ '....KKHbbbbbHbbHHK....',
+ '...KHbbrrrrbbbbbHHK...',
+ '..KHbrbbrbrbbbbHHHHK..',
+ '..KHbbHHbbbbbHHHHHHK..',
+ '.KHHHHHHHHHHHHHHHHhhK.',
+ '.KHHHHHHhhHHHHhHHHhhK.',
+ '.KhhHHhHtphhHHthHHhhK.',
+ '.KhhhHtppthhHtpptHhhK.',
+ '.KhhhtffffhhpffffphhK.',
+ '..KhpfKKfffhfffKKfphK.',
+ '..KppwKKwffffffKKfptK.',
+ '..KtpwDDfffffffDDfpK..',
+ '...KtpccfffffffccpK...',
+ '....KKpffffffffppK....',
+ '......KtppppppptK.....'
 ];
-const heroBack=[
-'..........KK....K.....',
-'......KKKKrHKKKKbK....',
-'...KKKbrbrrrbHbrbK.K..',
-'..KHbrrsrrssrrrbbKKbK.',
-'...KbrbbrrrrrbbrrbbHK.',
-'..KbbbHbbbbbHbbbbbHHK.',
-'.KHHHHHHHbHHHHbHHHHK..',
-'..KGAALLLAGGAALLAGK...',
-'.KHGGAAGAGGAAGAGGHHHK.',
-'KHHbHHHHGHHGAHHHbHHHK.',
-'KHHHbbHHAGKHAGHHHHHHK.',
-'.KHHHHHAGHHHGAGHHHHK..',
-'.KHhHHAGHHHHHGAGHhhK..',
-'.KthhAGHHHHHHhGAGhtK..',
-'..KtHGhhhHHhhhhGGtK...',
-'...KHhhhhhhhhhGhHK....',
-'.....KRhRhRhRhhKK.....',
-'....KPRCCRRRCCCPK.....',
-'...KCRRPPCCCCRRRK.....'
+const studentBack=[
+ '........K....KK.......',
+ '......KKbKKKKbHKK.....',
+ '....KKHbbbbbHbbHHK....',
+ '...KHbbrrrrbbbbbHHK...',
+ '..KHbrbbrbrbbbbHHHHK..',
+ '..KHbbHHbbbbbHHHHHHK..',
+ '.KHHHHHHHHHHHHHHHHhhK.',
+ '.KHHHHHHHHHHHHHHHHhhK.',
+ '.KhhHHHHHHHHHHHHHHhhK.',
+ '.KhhhHHHHHHHHHHHHhhhK.',
+ '.KhhhhhHHHHHHHHHhhhhK.',
+ '..KhhhhhHHHHHHhhhhhK..',
+ '..KpphhhhhhhhhhhhhpK..',
+ '..KtthhhhhhhhhhhhhtK..',
+ '...KKhhKhhhhhhKhhKK...',
+ '.....KKhhKhhKhhKK.....',
+ '.......KKtppKKK.......'
 ];
-const heroSide=[
-'.........KK...K.......',
-'....K..KKbHKKKrK......',
-'..KKbKKbrrrHbrbKK.....',
-'..KHbrrsrrssrrrbHK....',
-'...KbrbbrrrrrbbbrbKK..',
-'..KbbbHbbbbbHbbbbbHK..',
-'..KHHHHHHHHHHHHHHHHK..',
-'..KGAALLLLAAAAAAGGK...',
-'.KHGGAAGGAAAAGAGGHKK..',
-'.KHHbHHHHHbbHttHHbHK..',
-'..KHHbbHHHHHppppKHHK..',
-'..KHHHHHppHffwffpK.K..',
-'..KhhHHfttpfffKKfK....',
-'..KhhHHptppfffKKfpK...',
-'...KhhHtpppfffDDfpK...',
-'...KhhhhhtpfffffptK...',
-'....KKRhhhHtppptKK....',
-'...KPRCCRRRCCCPRK.....',
-'...KCRRPPCCCCRRRK.....'
+const studentSide=[
+ '.........KK...K.......',
+ '......KKKbHKKKbK......',
+ '....KKHbbbHbbbbKK.....',
+ '...KHbbrrbbbbbbbHK....',
+ '..KHbrbbrbbrbbbbHHKK..',
+ '..KHbbHbbbbbbHHHHHHK..',
+ '.KHHHHHHHHHHHHHHHHhK..',
+ '.KHHHHHHHHHHHHhHHhhK..',
+ '.KhhHHHHHHHHHtthHhhK..',
+ '.KhhhHHHHHHHtppphhhK..',
+ '..KhhHHHhhhHffffphK...',
+ '..KhhhhptthfffKKfK....',
+ '..KhhhpfppffffKKfpK...',
+ '..KhhhtpppffffDDfpK...',
+ '...KhhhtpppfffccpK....',
+ '....KhhhhpfffffpK.....',
+ '.....KKhhhtppptK......'
 ];
-const elderInk={...heroInk,m:'#615465',v:'#9e92a0',l:'#ced2d4',g:'#efe5cf',e:'#fffbe1',q:'#35615d',a:'#379986',u:'#6cd4a6'};
-const elderHead=[
-'........KKKKKK........',
-'......KKlgggglKK......',
-'....KKggeeeeeeggKK....',
-'...KlgeeggggggeeglK...',
-'..KlgegppffffppggglK..',
-'..KlgpffffffffffpglK..',
-'..KggpfppffffppfpggK..',
-'.KlgpppffffffwfpppglK.',
-'.KlgpggggpffpggggpglK.',
-'.KglggleegppgeelgglgK.',
-'..KglKfKKpfppKKfKlgK..',
-'..KplpfDDpffpDDfplpK..',
-'..KtllppftpptfppllPK..',
-'...KlggeegttgeegglK...',
-'...KlgggglKKlgggglK...',
-'..KglvvllggggllvvlqK..',
-'...KqulggeeeegggluqK..',
-'...KqalggggggggllaqK..',
-'....KqulllllllvvaqK...',
-'......KqvvvvvvqqK.....'
+const ponytail=[
+ '.....KKK..............',
+ '...KKbrbKKKKKKKK......',
+ '..KHbrbHCCbbrrbbKK....',
+ '..KHbbhCRbbrrbbbbHK...',
+ '.KHhhhhRHrbbbrbbbbHK..',
+ '.KhhhKKHHHHbHHbbHHHK..',
+ '.KhhKKHHHHHHHHHHHHhhK.',
+ '.KhKKHHHHHHhHHhHHHhhK.',
+ '.KhKhhHHhhHtHhthHHhhK.',
+ '.KhKhhhhtptppptpthhhK.',
+ '.KhKhhhpffffffffffhhK.',
+ '.KhKhhpfKKffffffKKfhK.',
+ '.KhhhtpfKKwfffffKKpfK.',
+ 'KhhhhppfDDffffffDDptK.',
+ 'KhhhhhptccffffffccpK..',
+ '.KhhhKKpffffffffpphK..',
+ '..KKK..KtpppppptKKK...'
 ];
-const innHead=[
-'.........KKK..........',
-'.......KKrrrKK........',
-'.....KKbrrsrrbKK......',
-'....KbrbrrrrrbrbK.....',
-'...KrbPPPPPPPPPrbK....',
-'..KbbPLLeeeeellPPbK...',
-'..KHPLeeeeeeeeellHK...',
-'..KbLgglgggglggggbK...',
-'..KHbbbrrHbrbbrrbbK...',
-'.KHbrrbbHbbHHbbbrrHK..',
-'.KbrbHHfffHHfffHHrbK..',
-'.KbbHpffffffffffpHbK..',
-'.KHHpfKKffffffKKfpHK..',
-'.KHHpfKKffffffKKfpHK..',
-'.KbbtpCCffffffCCptbK..',
-'..KHbtppffffffpptbHK..',
-'..KbrbKCppppppCKbrbK..',
-'...KHKeegCRRCgeeKHK...',
-'....KClgggeeggglCK....'
+const teacherFront=[
+ '........KKKKKKK.......',
+ '......KKbbrrbHbKK.....',
+ '....KKbrrbHHHbhHHK....',
+ '...KbbbbHHHHhHbbHHK...',
+ '..KHbHHHHHHhthHHHHHK..',
+ '..KHHHHhhhtppptthHHK..',
+ '..KhHhttppfffffpptHK..',
+ '..KihpffffffffffffhiK.',
+ '..KihpHHHHffffHHHHhiK.',
+ '..KhtpffffffffffffthK.',
+ '..KhKKKKKKKffKKKKKKKK.',
+ '..KpKgWKKfKhhKfKKWgKpK',
+ '..KpKGfKKpKffKpKKfGKpK',
+ '..KtpfKKKKffffKKKKfptK',
+ '...KppffffffpfffffpK..',
+ '....KpffffppppfffpK...',
+ '.....KtppffffffpptK...',
+ '......KKtpppppptKK....'
+];
+const trackFront=[
+ '......KNaNNNNaNK......',
+ '....KKWBNgffgNBWKK....',
+ '...KWggBNNWWNNBggWK...',
+ '..KWuBNBBNggNBBNBuWK..',
+ '..KgBBKBNNGBLYNKBBgK..',
+ '..KgBBKBNNgNYYNKBBgK..',
+ '..KgBNKNNNgNNNNKNBgK..',
+ '..KGNNKNNNgNNNNKNNGK..',
+ '..KDDDKDNNGNNNDKDDDK..',
+ '..KpfpKDNDGDNNDKpfpK..',
+ '..KtptKDDDDDDDDKtptK..',
+ '...KKKKKKKKKKKKKKKK...'
+];
+const trackBack=[
+ '......KNaNNNNaNK......',
+ '....KKWBNNNNNNBWKK....',
+ '...KWggBBBBBBBBggWK...',
+ '..KWuBNggWWWWggNBuWK..',
+ '..KgBBKaBBBBBBaKBBgK..',
+ '..KgBBKBBNNNNBBKBBgK..',
+ '..KgBNKBNNNNNNBKNBgK..',
+ '..KGNNKNNNNNNNNKNNGK..',
+ '..KDDDKDNNNNNNDKDDDK..',
+ '..KpfpKDDNNNNDDKpfpK..',
+ '..KtptKDDDDDDDDKtptK..',
+ '...KKKKKKKKKKKKKKKK...'
+];
+const trackSide=[
+ '......KNaaNNNNK.......',
+ '.....KBBggggBBWK......',
+ '....KBNgWWWgaBgK......',
+ '....KNaBgWaBNNgK......',
+ '....KNNBgWaBNNgK......',
+ '....KNNBgGaBNNgK......',
+ '....KNNBgGBNNNGK......',
+ '....KDNBGBBNNNGK......',
+ '....KDDKDDDKNDGK......',
+ '.....KDKpfpKDDDK......',
+ '.....KDKtptKDDDK......',
+ '......KKKKKKKKK.......'
+];
+const teacherJacket=[
+ '.....KKWWggggWWKK.....',
+ '....KllmWWppWWmllK....',
+ '...KvlvmgWWWWgmvlvK...',
+ '..KvlvmllugguullmvvK..',
+ '..KlvmKlmWuugWmlKmlK..',
+ '..KlvmKmlWuugWlmKmlK..',
+ '..KlvmKlmgggggmlKmlK..',
+ '..KlvmKmlGWgWGllKmlK..',
+ '..KmmmKlmGuguGmlKmmK..',
+ '..KpfpKvmngggnmlKfpK..',
+ '..KtptKvmnDDDnmvKptK..',
+ '...KKKKmmnDDDnmmKKK...',
+ '......KKKKKKKKKK......'
 ];
 function personArt(type=0,dir=0,frame=0){
   return paint(32,34,()=>{
-    const side=dir===1||dir===2,facingLeft=dir===1,back=dir===3;
-    if(facingLeft){c.translate(32,0);c.scale(-1,1)}
-    const x=16,y=frame?2:1,colors=type===2?{...elderInk,q:'#a22e46',a:'#d84748',u:'#ff9175',C:'#e75b53'}:type===1?elderInk:heroInk;
+    const side=dir===1||dir===2,back=dir===3,teacher=type===1||type===4;
+    if(dir===1){c.translate(32,0);c.scale(-1,1)}
+    const y=frame?2:1;
+    const ink={...schoolInk};
+    if(type===1)Object.assign(ink,{l:'#dbb787',v:'#b18365',m:'#875f54',n:'#513e42',u:'#2777a0',h:'#353544',H:'#47475a',b:'#5e6270',r:'#8b91a1'});
+    if(type===2)Object.assign(ink,{h:'#30202f',H:'#452d3a',b:'#70404a',r:'#9c5949'});
+    if(type===3)Object.assign(ink,{h:'#142239',H:'#23314a',b:'#334767',r:'#4d6786'});
+    if(type===4)Object.assign(ink,{l:'#369397',v:'#266777',m:'#225065',n:'#19384e',u:'#e26643'});
     for(let i of [-1,1]){
-      let up=(frame===1&&i<0||frame===2&&i>0)?2:0;
-      let a=x+i*(side?(frame===0?1:4):3)-3,b=24-up;
-      cut(a,b,6,8,colors.K,1);box(a+1,b,4,3,colors.D);box(a+1,b+3,4,3,colors.o);box(a+1,b+3,2,1,colors.S);
-      if(side){box(a+3,b+4,4,3,colors.K);box(a+3,b+4,3,2,colors.o)}
+      const up=(frame===1&&i<0||frame===2&&i>0)?2:0;
+      const a=16+i*(side?(frame?4:1):3)-3,b=27-up;
+      cut(a,b-2,6,9,ink.K,1);box(a+1,b-2,4,6,teacher?ink.h:ink.N);
+      if(!teacher)box(a+(i===1?4:1),b-1,1,4,ink.g);
+      const shoe=a+(side?1:0);
+      cut(shoe,b+3,side?7:6,4,ink.K,1);
+      box(shoe+1,b+3,side?5:4,2,teacher?ink.o:ink.W);
+      box(shoe+1,b+4,side?5:4,1,teacher?ink.h:ink.G);
+      if(!teacher)d(shoe+2,b+3,ink.u)
     }
-    if(type===0&&!back&&dir!==1){
-      let k=frame===2?-1:0;
-      sprite(['......KKKK..','....KKPCCCKK','KKKKPCCRRRK.','.KPRRRKKKK..','..KKKK......'],colors,side?0:1,17+y+k)
+    const head=type===1?teacherFront:type===2?ponytail:side?studentSide:back?studentBack:studentFront;
+    sprite(teacher?teacherJacket:side?trackSide:back?trackBack:trackFront,ink,5,15+y);
+    sprite(head,ink,5,y-(type===1?1:0));
+    if(!back){
+      if(type===1){
+        box(11,y+10,2,2,ink.K);box(20,y+10,2,2,ink.K);
+        box(15,y+14,3,1,'#a95645')
+      }else if(side){
+        d(20,y+11,ink.W);d(21,y+14,'#c5684b')
+      }else{
+        d(type===2?13:11,y+11,ink.W);d(type===2?21:20,y+11,ink.W);
+        box(type===2?16:15,y+14,2,1,'#b95c4a')
+      }
     }
-    const body=type===1?[
-      '.....KKKKKKKKKKK......',
-      '...KKYqaaaaaaaYqKK....',
-      '..KuaaYggggggYqauqK...',
-      '..KaaqYlgllglYqqaqK...',
-      '..KqqqYaallaaYqaaKK...',
-      '..KppKYaqYqaaYqKfpK...',
-      '..KtpKYaqYqaaYqKptK...',
-      '...KKYaqqYqqaYYqKK....',
-      '....KYaqaYqaaYqaK.....',
-      '....KqqqYYqqqqqqK.....',
-      '.....KKKKKKKKKKK......'
-    ]:type===2?[
-      '....KKKKKKKKKKKKK.....','...KueeePRRRPPegeK....','..KaeelgleeeelgellK...','..KqllqgleeeeglqllK...','..KpqKqaYAAAAYaqKpK...','..KtpKallggggllqKpK...','...KKqalggggggllqK....','....KRallggggllaRK....','....KRqaaaqqaaaqRK....','.....KKKKKKKKKKKK.....'
-    ]:side?[
-      '.......KKKKKKKK.......','.....KKaaaaaauuK......','....KSSoKuuuuuaK......','....KSoKBaauuuaK......','....KooKBBaaaBaK......','....KooKYBBBBYYK......','.....KKKpfpKoYYK......','.......KpptKBBaK......','.......KKKKBDDDK......','........KKKKKKK.......'
-    ]:back?[
-      '.....KKKKKKKKKKKK.....','....KuKKKKKKKKKauK....','...KuaKSYYYYYSoKauK...','...KaaKSoSSSSooKaaK...','...KBaKooSGGSSoKaBK...','...KpfKoooooooSKfpK...','...KtpKSSSSSSSoKptK...','....KKDKKKKKKKBDKK....','......KBBBBBBBBK......','.......KKKKKKKK.......'
-    ]:[
-      '.....KKKKKKKKKKKK.....','....KuaCaRRRaaaauK....','...KuuKCaBwwBaKauuK...','...KaaKCaaBBaaKaaaK...','...KBBKRaauuaaKBBBK...','...KYYKoooYYooKYYKK...','...KpfKoooGAooKfpK....','...KptKaaBBBBaKptK....','....KKKBBBDDBBKKK.....','.......KKKKKKK........'
-    ];
-    sprite(body,colors,5,17+y);
-    sprite(type===1?elderHead:type===2?innHead:side?heroSide:back?heroBack:heroHead,colors,5,y);
-    if(type===1){
-      line(26,18,26,31,colors.K,3);box(27,19,1,13,colors.S);oval(27,17,3,3,colors.K);
-      oval(27,17,2,2,colors.G);box(26,15,2,2,colors.L);box(25,24,3,3,colors.t);box(25,24,3,2,colors.f)
+    if(!teacher&&!side&&!back){
+      // White piping, a stitched school badge and a narrow zipper pull.
+      box(18,19+y,2,2,ink.Y);d(18,19+y,ink.L);d(19,21+y,ink.L);
+      box(15,18+y,1,2,ink.W)
+    }
+    if(teacher){
+      // A staff pass and a hardback lesson planner under the left arm.
+      cut(15,22,5,5,ink.K,1);box(16,23,3,3,ink.W);box(16,23,3,1,ink.u);d(17,25,ink.i);
+      cut(6,19,8,10,ink.K,1);box(7,20,6,8,ink.R);box(8,20,5,1,ink.W);
+      box(8,21,1,7,ink.C);box(9,23,3,1,ink.Y);box(7,25,3,2,ink.f);box(7,27,2,1,ink.t);
+      if(type===4){
+        // The PE teacher wears a peaked cap and a whistle.
+        cut(6,0,20,8,ink.K,4);cut(7,1,18,7,ink.m,3);
+        cut(9,1,13,5,ink.l,2);box(9,5,13,2,ink.v);diamond(16,4,ink.W,2);
+        cut(5,6,23,4,ink.K,2);box(7,7,19,1,ink.v);box(8,8,17,1,ink.g);
+        box(15,24,4,2,ink.G);box(18,24,2,1,ink.W)
+      }
+    }else if(type===3){
+      oval(24,24,5,5,ink.K);oval(24,24,4,4,'#ec793a');
+      box(20,23,9,1,ink.o);box(24,20,1,9,ink.o);box(21,21,2,1,'#ffcd74');
+      for(let j of [-1,1]){box(24+j*2,22,1,4,ink.o);d(24+j*3,21,ink.o);d(24+j*3,26,ink.o)}
     }
   })
 }
-const humans=Array.from({length:3},(_,t)=>Array.from({length:t===0?4:1},(_,j)=>Array.from({length:t===0?3:1},(_,b)=>personArt(t,j,b))));
+const humans=Array.from({length:5},(_,t)=>Array.from({length:t===0?4:1},(_,j)=>Array.from({length:t===0?3:1},(_,b)=>personArt(t,j,b))));
 function catArt(x,y){
-  const ink={...heroInk,w:'#fff7d5'};
+  const ink={...schoolInk,r:'#d27941',s:'#ffb451',w:'#fff7d5'};
   sprite([
     '...K.....K.........',
     '..KrKKKKKrK........',
@@ -1196,34 +1297,40 @@ function chestArt(x,y,open){
 }
 
 // • explore
+// Static interactions, actors and encounter tiles use the same coordinates as the atlas.
 const entities=[
- {id:'elder',x:3,y:-1,name:'松老师',type:1},
- {id:'host',x:7,y:6,name:'点心摊主',type:2},
- {id:'cat',x:2,y:1,name:'橘子'},
- {id:'inn',x:10,y:47,name:'用餐处',door:true},
- {id:'moon',x:6,y:5,name:'点心摊',door:true},
- {id:'shop',x:23,y:47,name:'体育馆 · 补给',door:true},
- {id:'well',x:22,y:-4,name:'御碑亭',door:true},
- {id:'isle',x:11,y:11,name:'岛亭',door:true},
- {id:'west',x:-2,y:-12,name:'旧木箱',chest:true},
- {id:'herb',x:56,y:6,name:'药草箱',chest:true},
- {id:'band',x:10,y:26,name:'南楼宝箱',chest:true},
- {id:'spring',x:17,y:51,name:'月光宝箱',chest:true},
- {id:'bud',x:13,y:-12,name:'芽豆兽',monster:0},
- {id:'bee',x:32,y:0,name:'灯羽蜂',monster:1},
- {id:'bud2',x:16,y:33,name:'芽豆兽',monster:0},
- {id:'bee2',x:31,y:26,name:'灯羽蜂',monster:1},
- {id:'boss',x:45,y:24,name:'荆冠鹿王',monster:2}
+ {id:'elder',x:3,y:0,name:'松老师',type:1},
+ {id:'host',x:7,y:-4,name:'芙拉同学',type:2},
+ {id:'captain',x:2,y:-39,name:'小宇同学',type:3},
+ {id:'coach',x:37,y:-17,name:'林老师',type:4},
+ {id:'cat',x:-2,y:1,name:'橘子'},
+ {id:'inn',x:40,y:-6,name:'用餐处',door:true},
+ {id:'moon',x:5,y:-5,name:'点心摊',door:true},
+ {id:'shop',x:40,y:-18,name:'体育馆 · 器材室',door:true},
+ {id:'well',x:-5,y:-21,name:'御碑亭',door:true},
+ {id:'isle',x:11,y:-10,name:'岛亭',door:true},
+ {id:'west',x:-11,y:3,name:'旧木箱',chest:true},
+ {id:'herb',x:5,y:-52,name:'点心箱',chest:true},
+ {id:'band',x:23,y:-11,name:'南楼宝箱',chest:true},
+ {id:'spring',x:50,y:-22,name:'补给箱',chest:true},
+ {id:'bud',x:-12,y:-10,name:'芽豆兽',monster:0},
+ {id:'bee',x:2,y:-32,name:'灯羽蜂',monster:1},
+ {id:'bud2',x:34,y:-16,name:'芽豆兽',monster:0},
+ {id:'bee2',x:24,y:-30,name:'灯羽蜂',monster:1},
+ {id:'boss',x:round(stadium.x),y:round(stadium.y),name:'荆冠鹿王',monster:2}
 ];
 const find=id=>entities.find(e=>e.id===id);
-const SAVE='bell-gaoqiao:v1',START={plan:2,x:0,y:0,dir:0,hp:38,mp:12,exp:0,gold:12,herbs:2,dew:1,quest:0,defeated:[],chests:[],steps:0,well:false,blade:false};
+const SAVE='bell-gaoqiao:v1',START={plan:3,x:0,y:1,dir:0,hp:38,mp:12,exp:0,gold:12,herbs:2,dew:1,quest:0,defeated:[],chests:[],steps:0,well:false,racket:false};
 function fresh(){return {...START,defeated:[],chests:[]}}
 function loadSave(){
   try{
     const s=JSON.parse(localStorage.getItem(SAVE));
     if(s&&Array.isArray(s.defeated)&&Array.isArray(s.chests)&&Number.isInteger(s.x)&&s.hp>0){
-      // Keep the adventure from the old rectangular campus, but discard its obsolete tile.
-      if(s.plan!==START.plan)Object.assign(s,{plan:START.plan,x:0,y:0,dir:0});
+      // Previous plans used different tiles. Keep progress and the existing +3 upgrade.
+      if(s.plan!==START.plan){
+        Object.assign(s,{plan:START.plan,x:START.x,y:START.y,dir:START.dir});
+        s.racket=Boolean(s.racket||s.blade);delete s.blade
+      }
       return {...fresh(),...s}
     }
   }catch{}
@@ -1234,24 +1341,24 @@ let motion=null,route=[],target=null,toast='',toastT=0,fx=0,fxTint='',locked=0;
 let presses=[],nextStep='',touchDir=-1,interactWait=false,lastGoal=null;
 const level=()=>1+(P.exp>=10)+(P.exp>=24)+(P.exp>=46);
 const maxHP=()=>38+(level()-1)*8, maxMP=()=>12+(level()-1)*3;
-const attack=()=>10+3*(level()-1)+(P.chests.includes('band')?4:0)+(P.blade?3:0);
+const attack=()=>10+3*(level()-1)+(P.chests.includes('band')?4:0)+(P.racket?3:0);
 const cleared=()=>P.defeated.length>=2;
 const alive=e=>e.monster===undefined||!P.defeated.includes(e.id);
 const between=(a,b)=>abs(a.x-b.x)+abs(a.y-b.y);
-const reach=(x,y,e)=>e.id==='isle'?abs(x-11)<=1&&y===7:abs(x-e.x)+abs(y-e.y)<=1;
+const reach=(x,y,e)=>e.id==='isle'?x===7&&abs(y+11)<=1:abs(x-e.x)+abs(y-e.y)<=1;
 function zone(){
   let {x,y}=P;
   const bridge=bridgeAt(x,y);
   if(bridge)return bridge[2];
-  if(x>=33&&y>=-4)return y<=5?'篮球场':'田径场';
-  if(y>=52)return '宿舍区';
-  if(y>=30&&x<30)return x<=15?'用餐处':'体育馆';
-  if(y>15&&x<29)return '南大楼';
-  if(y<=-10||y< -4&&x>=31)return x<5?'实验楼':x<31?'求是楼':'综合楼';
-  if(x>=18&&x<28&&y<=-1)return '御碑亭';
-  if(y>1&&y<16&&x>6&&x<28)return x<16?'岛亭':'行政楼';
-  if(x>=29)return '操场西路';
-  if(x< -3)return '西校门';
+  if(y<=-33)return x<4?(x< -5?'综合楼':'篮球场'):'操场';
+  if(x>=52)return '宿舍区';
+  if(x>=30&&y> -30)return y>=-14?'用餐处':'体育馆';
+  if(y<=-30)return x< -5?'综合楼':'操场南路';
+  if(x<=-11)return y>=-3?'实验楼':'求是楼';
+  if(y<=-18&&x<0)return '御碑亭';
+  if(x>=15&&x<30&&y> -16)return '南大楼';
+  if(x>2&&x<=15&&y< -7)return y> -16?'岛亭':'行政楼';
+  if(y>=1&&abs(x)<8)return '南门';
   return '高桥园'
 }
 function goal(){
@@ -1373,7 +1480,7 @@ function advanceTalk(){
 function interact(e){
   stop();P.dir=facing(e.x,e.y);
   if(e.monster!==undefined){
-    if(!P.quest){notify('先找西校门旁的松老师，点击委托可前往');return}
+    if(!P.quest){notify('先到南门找松老师，点击委托可前往');return}
     if(e.id==='boss'&&!cleared()){talk('萤火结界',['鹿王在荆棘中沉睡。再收集 '+(2-P.defeated.length)+' 簇萤火，就能唤醒它。']);return}
     startBattle(e);return
   }
@@ -1384,26 +1491,32 @@ function interact(e){
     if(e.id==='west')P.gold+=18;
     if(e.id==='spring'){P.dew++;rest()}
     save();cue('get');
-    talk(e.name,[{west:'找到了 18 枚金币！体育馆有把好剑。',herb:'获得药草 × 2。可在背包或战斗中使用。',band:'获得赤铜护腕！已自动装备，攻击力 +4。',spring:'月光洒在你的肩头。体力和魔力已回满，获得月露 × 1。'}[e.id]]);return
+    talk(e.name,[{west:'找到 18 枚金币！体育馆可以换碳纤球拍。',herb:'获得高桥松饼 × 2。可在书包或战斗中使用。',band:'获得运动护腕！已自动装备，攻击力 +4。',spring:'找到了运动饮料 × 1！坐下歇了一会儿，体力和魔力都恢复了。'}[e.id]]);return
   }
   switch(e.id){
     case 'elder':
-      if(P.quest===0)talk('园丁 · 松老师',[
-        '洛伊，校门上的风铃不见了！清早，一头缠着荆棘的鹿叼着风铃，跑过石桥去了操场。',
-        '收集两簇萤火，就能唤醒操场上的鹿王。先去求是楼前找芽豆兽，再过桥去找灯羽蜂吧。'
+      if(P.quest===0)talk('班主任 · 松老师',[
+        '洛伊，南门的风铃不见了！早读前，有同学看见一头缠着荆棘的鹿叼着风铃，往北边的操场去了。',
+        '用你的球拍收集两簇萤火，就能唤醒鹿王。先去求是楼旁找芽豆兽，再往北过清溪桥找灯羽蜂。'
       ],()=>{P.quest=1;save();cue('get');notify('已接下委托 · 点击任务可以寻路')},1);
-      else if(P.quest===1)talk('园丁 · 松老师',[cleared()?'操场上的结界解开了。鹿王蓄力时，记得防御！':'求是楼前和桥的东边都有魔物。点右上角的地图看看，也可以点委托直接前往。'],null,1);
-      else if(P.quest===2)talk('园丁 · 松老师',['原来荆棘困住了鹿群，鹿王才来借风铃求救。你听，香樟树上又有鸟叫了。','叮铃——叮铃——  风铃回到了校门下。谢谢你，洛伊！'],()=>{P.quest=3;P.gold+=50;rest();save();cue('win');mode='end';sel=0},1);
-      else talk('园丁 · 松老师',['风里有铃声，树下有鹿鸣。再去高桥园走一圈吧。'],null,1);
+      else if(P.quest===1)talk('班主任 · 松老师',[cleared()?'操场上的结界解开了。鹿王蓄力时，记得防御！':'求是楼旁和清溪桥北都有魔物。点右上角的校园图看看，也可以点委托直接前往。'],null,1);
+      else if(P.quest===2)talk('班主任 · 松老师',['原来荆棘困住了鹿群，鹿王才来借风铃求救。你听，香樟树上又有鸟叫了。','叮铃——叮铃——  风铃回到了校门下。谢谢你，洛伊！'],()=>{P.quest=3;P.gold+=50;rest();save();cue('win');mode='end';sel=0},1);
+      else talk('班主任 · 松老师',['风里有铃声，树下有鹿鸣。再去高桥园走一圈吧。'],null,1);
       break;
-    case 'host':case 'inn':case 'moon':
-      rest();flash();talk(e.id==='inn'?'用餐处':'点心摊 · 芙拉',['来一块刚出炉的高桥松饼吧。酥皮里裹着甜豆沙，体力和魔力全恢复了！'],null,2);break;
+    case 'captain':
+      talk('篮球队 · 小宇同学',[P.quest>=2?'谢谢你救了小鹿！来投个三分球吧。':'刚才训练时，我看见鹿王就在操场中央。它会低头蓄力，记得提前防御！'],null,3);break;
+    case 'coach':
+      talk('体育老师 · 林老师',['打球前先热身。器材室有碳纤球拍，南大楼边上还放了一副运动护腕。'],null,4);break;
+    case 'inn':
+      rest();flash();talk('用餐处',['午餐有热腾腾的菜饭和豆腐汤。体力和魔力全恢复了！']);break;
+    case 'host':case 'moon':
+      rest();flash();talk('美食社 · 芙拉同学',['这是我们社团做的高桥松饼，趁热吃吧！体力和魔力全恢复了。'],null,2);break;
     case 'isle':talk('岛亭',['石桥边传来一阵琴声，水面上的落花也跟着绕起圈来。']);break;
     case 'shop':openMenu('shop');break;
     case 'well':
-      if(!P.well){P.well=true;P.dew++;save();cue('get');talk(e.name,['亭中立着永乐御碑。石阶旁的花瓣上，凝着一滴月露。获得月露 × 1！'])}
+      if(!P.well){P.well=true;P.dew++;save();cue('get');talk(e.name,['永乐御碑旁有一处校运会补给点。值勤的同学递给你一瓶运动饮料！'])}
       else talk(e.name,['一碑、二苑、三亭、四桥。站在亭里，能看见水面上晃动的蓝瓦倒影。']);break;
-    case 'cat':talk('橘子',['喵呜……  小猫蹭了蹭你的靴子，又睡着了。']);break;
+    case 'cat':talk('橘子',['喵呜……  小猫蹭了蹭你的运动鞋，又睡着了。']);break;
 
   }
 }
@@ -1444,7 +1557,7 @@ function pollen(){
     let a=sin(i*18+time*2);
     if(a>.35){c.globalAlpha=a*.85;if(i%3===0)spark(camX+x,camY+y,2,'#fffcc1');else box(camX+x,camY+y,2,1,'#fffab1')}
   }c.globalAlpha=1;
-  for(let [i,j,k] of [[-8,-1,0],[2,-2,2],[5,5,4],[-3,-4,3],[15,3,0],[21,-3,1],[27,4,4],[32,14,1],[39,39,2],[9,23,1],[22,26,4]]){
+  for(let [i,j,k] of [[-1,8,0],[1,-2,2],[5,-6,4],[-4,2,3],[2,-15,0],[-3,-21,1],[4,-27,4],[14,-32,1],[39,-39,2],[23,-9,1],[26,-22,4]]){
     let x=mx(i,j)+sin(time*.7+k)*11,y=my(i,j)+cos(time*1.5+k)*4-6;
     if(!onScreen(x,y))continue;
     let a=abs(sin(time*7+k))>.38?2:1;
@@ -1474,9 +1587,9 @@ function drawActor(e,u,v){
 function drawField(){
   on(world);
   const a=playerPoint();
-  // On portrait displays, leave enough room for the entire school plaque at spawn.
-  const pad=max(0,168-W/2)*max(0,1-abs(a.x-OX)/120-abs(a.y-OY)/120);
-  camX=clamp(round(a.x-W/2-pad),0,mapWidth-W);camY=clamp(round(a.y-H/2-6),0,mapHeight-H);
+  // Include the south gate and its inscription in the opening camera.
+  const pad=clamp(157-H/2,0,50)*max(0,1-abs(a.y-gy(START.y))/140);
+  camX=clamp(round(a.x-W/2),0,mapWidth-W);camY=clamp(round(a.y-H/2+pad),0,mapHeight-H);
   c.save();c.translate(-camX,-camY);c.drawImage(fixed,0,0);
   sceneryFx();
   if(lastGoal&&route.length){
@@ -1770,9 +1883,9 @@ function startBattle(e){
 }
 function heavy(){return battle.turn%3===(battle.enemy.monster===2?2:0)}
 function moves(){
-  if(battle.sub==='base')return [['攻击','sword'],['咒术','magic'],['防御','shield'],['道具','herb'],['逃跑','run']];
+  if(battle.sub==='base')return [['攻击','racket'],['咒术','magic'],['防御','bag'],['道具','cake'],['逃跑','run']];
   if(battle.sub==='magic')return [['星火术 5MP','magic'],['回春术 4MP','mp'],['返回','close']];
-  return [['药草 ×'+P.herbs,'herb'],['月露 ×'+P.dew,'bottle'],['返回','close']]
+  return [['松饼 ×'+P.herbs,'cake'],['饮料 ×'+P.dew,'bottle'],['返回','close']]
 }
 function battleKey(j){
   if(battle.phase!=='pick')return;
@@ -1787,12 +1900,12 @@ function battleBack(){
 }
 function useItem(j){
   if(j===0){
-    if(P.herbs<1)return '没有药草了';
+    if(P.herbs<1)return '没有松饼了';
     if(P.hp>=maxHP())return '体力已经满了';
     const k=min(maxHP()-P.hp,30);
     P.herbs--;P.hp+=k;return k
   }
-  if(P.dew<1)return '没有月露了';
+  if(P.dew<1)return '没有运动饮料了';
   if(P.mp>=maxMP())return '魔力已经满了';
   const k=min(maxMP()-P.mp,10);
   P.dew--;P.mp+=k;return k
@@ -1813,7 +1926,7 @@ function battleAccept(){
     b.value=k;b.msg='恢复了 '+k+(i?' 点魔力。':' 点体力。');b.anim='heal'
   }else if(m==='magic'){
     const cost=i===0?5:4;
-    if(P.mp<cost){notify('魔力不足，可以使用月露');return}
+    if(P.mp<cost){notify('魔力不足，可以使用运动饮料');return}
     if(i===1){
       if(P.hp===maxHP()){notify('体力已经满了');return}
       const k=min(maxHP()-P.hp,25);P.hp+=k;b.value=k;b.msg='回春术恢复了 '+k+' 点体力。';b.anim='heal'
@@ -1822,13 +1935,13 @@ function battleAccept(){
     }
     P.mp-=cost
   }else if(i===2){
-    b.msg='架起盾牌，下一回合攻击增强。';b.anim='shield';b.defend=true
+    b.msg='举起书包格挡，下回合攻击增强。';b.anim='shield';b.defend=true
   }else{
     dmg=round((attack()+n(0,3))*boost);b.anim='slash'
   }
   if(dmg){
     b.value=dmg;b.hp=max(0,b.hp-dmg);
-    b.msg=(boost>1?'反击！':'')+(b.anim==='fire'?'星火术':'挥剑')+'造成了 '+dmg+' 点伤害！'
+    b.msg=(boost>1?'反击！':'')+(b.anim==='fire'?'星火术':'挥拍')+'造成了 '+dmg+' 点伤害！'
   }
   b.timer=.57;b.phase='player';b.boost=false;b.sub='base';sel=0;toastT=0;cue(b.anim)
 }
@@ -1851,7 +1964,7 @@ function updateBattle(dt){
     b.phase='enemy';b.anim=b.defend?'block':'hurt';b.timer=.63;cue(b.anim);
     if(!b.defend)flash('#df4160',.17)
   }else{
-    if(!P.hp){b.result='lost';b.phase='done';b.msg='伙伴们把你送回了点心摊。';cue('hurt');return}
+    if(!P.hp){b.result='lost';b.phase='done';b.msg='同学们把你送回了点心摊。';cue('hurt');return}
     b.turn++;b.phase='pick';b.anim='';b.boost=b.defend;
     if(heavy())b.msg=e.name+' 正在蓄力，建议防御！'
     else if(b.boost)b.msg='防御成功！本回合攻击或咒术威力提升。'
@@ -1861,11 +1974,11 @@ function finishFight(){
   let b=battle;battle=null;mode='field';sel=0;stop();toastT=0;
   if(b.result==='win'){
     if(b.enemy.id==='boss'){
-      talk('荆冠鹿王',['最后一根荆棘落地，鹿王低下头。它把风铃送到你手心，身后探出几只小鹿的脑袋。','风铃轻响，萤火越过石桥，照亮了回校门的路。'],()=>{warp(3,0,3);interact(find('elder'))})
+      talk('荆冠鹿王',['最后一根荆棘落地，鹿王低下头。它把风铃送到你手心，身后探出几只小鹿的脑袋。','风铃轻响，萤火越过石桥，照亮了回校门的路。'],()=>{const teacher=find('elder');warp(teacher.x-1,teacher.y,2);interact(teacher)})
     }else if(P.defeated.length===2)talk('风铃的回声',['两簇萤火在操场上空汇合，荆棘结界消散了。去跑道中央找鹿王吧！'])
     else notify('战斗胜利！'+(P.defeated.length===1?'获得一簇萤火。':''))
   }else if(b.result==='lost'){
-    rest();warp(5,6,0);notify('你在点心摊旁醒来，体力和魔力已回满。')
+    rest();const stall=find('moon');warp(stall.x,stall.y+1,0);notify('你在点心摊旁醒来，体力和魔力已回满。')
   }else notify('离开了战斗');
   save()
 }
@@ -1897,10 +2010,24 @@ function drawBattle(){
   }
   if(b.phase==='player'&&t>.12){
     if(b.anim==='slash'){
-      let y1=v-h*.94,u=x+h*.42,z=clamp((.58-t)*4,0,1),f=clamp((.38-t)*4,0,1);
-      line(u-h*f,y1+h*f,u-h*z,y1+h*z,'#ff9f48',5);
-      line(u-h*f,y1+h*f,u-h*z,y1+h*z,'#fffad6',3);
-      spark(u-h*z,y1+h*z,7,'#fffcac')
+      const travel=clamp((.57-t)/.27,0,1);
+      const x0=x+h*.76,y0=v+h*.38,impactY=v-h*.48;
+      const px=q=>x0+(x-x0)*q,py=q=>y0+(impactY-y0)*q-h*.09*sin(q*PI);
+      if(travel<1){
+        // The shuttlecock travels cork first, with a tapered trail.
+        let q=max(0,travel-.25);
+        line(px(q),py(q),px(travel),py(travel),'#ffc362',4);
+        line(px(q),py(q),px(travel),py(travel),'#fff7d2',2);
+        const u=px(travel),z=py(travel);
+        for(let j=-1;j<=1;j++)line(u,z,u+8+j*4,z+8-j*4,'#f9ffff',3);
+        line(u+2,z+4,u+4,z+2,'#4d91cc',2);oval(u,z,3,3,'#ffd264');oval(u,z-1,2,2,white)
+      }else{
+        for(let j=0;j<8;j++){
+          const a=j*PI/4,r=h*(.30-t);
+          line(x+cos(a)*r,impactY+sin(a)*r,x+cos(a)*(r+9),impactY+sin(a)*(r+9),'#ffb348',3)
+        }
+        spark(x,impactY,round(5+h*t*.42),'#fffbcf')
+      }
     }else if(b.anim==='fire'){
       for(let j=0;j<23;j++){
         let q=(hash(j,11)+(.57-t)*2)%1,u=cx+(hash(j,42)-.5)*h*.87+sin(q*5+j)*4,y=v-q*h;
@@ -1939,7 +2066,7 @@ function battleHUD(){
     buttonIcon(soundOn?'sound':'mute',U-pad-28,pad,28,toggleSound)
   }
   if(b.anim==='shield'||b.anim==='block'){
-    c.globalAlpha=clamp(b.timer*4,0,1);ico('shield',midX,round(y-33),3);
+    c.globalAlpha=clamp(b.timer*4,0,1);ico('bag',midX,round(y-33),3);
     for(let j=0;j<6;j++)spark(midX+cos(time*4+j)*29,y-33+sin(time*4+j)*24,2,'#edffff');c.globalAlpha=1
   }
   if(b.phase==='done'){
@@ -1966,7 +2093,7 @@ function battleHUD(){
   let txt=b.msg;
   if(b.phase==='pick'){
     if(b.sub==='magic')txt=sel===0?'星火术 · 造成火焰伤害':sel===1?'回春术 · 恢复 25 点体力':'返回战斗指令';
-    else if(b.sub==='item')txt=sel===0?'药草 · 恢复 30 点体力':sel===1?'月露 · 恢复 10 点魔力':'返回战斗指令';
+    else if(b.sub==='item')txt=sel===0?'松饼 · 恢复 30 点体力':sel===1?'运动饮料 · 恢复 10 点魔力':'返回战斗指令';
     else if(!heavy()&&sel===2)txt='防御减伤，强化下一回合的攻击。'
   }
   if(narrow&&tw(txt)>w-20)txt=txt.replace('下一回合','下回合').replace('本回合','');
@@ -1994,17 +2121,16 @@ const icons={
  heart:['.mm.mm..','mrrmrrm.','rprrrrrm','rrrrrrrm','.rrrrrm.','..rrrm..','...rm...','...m....'],
  mp:['...a....','..aac...','..aac...','.aaacc..','.agacch.','aagacchh','haaccchh','.hccchh.','..hhhh..'],
  coin:['..oooo..','.oyyvlo.','oywyyvlo','oyvllylo','oyvllylo','ovyylvlo','.olvvlo.','..oooo..'],
- bag:['......kkkkk......','.....kwvvvlk.....','....kklkkkskk....','...kyyyyyyyylk...','..kywllllllslsk..','..kllllllllslsk..','..klsllllllssok..','.kkosssssssookk..','klskkkkyyykkkklk.','klskylkywykllklsk','klskllkyvykllkssk','ksokllskkklllkosk','.kkklsssssssskko.','..ksooooooooosk..','...kkkkkkkkkkk...'],
+ bag:['......kkkkk......','.....kwvvvwk.....','....kkkaaakkk....','...kaawwwwwaak...','..kacchhhhhccak..','..kcahhhyyhhack..','..kachhhywhhcak..','.kkahhhhhhhhhakk.','kahhwwwwwwwwwhhak','kachkccccccckhcak','kchhkaaaayyakhhck','kchhkchhhyyckhhck','khhhkchhhhhckhhhk','.kkhkccccccckhkk.','...khhhhhhhhhk...','....kkkkkkkkk....'],
  sound:['.......g.......','......gg...g...','.....ggg....g..','....gggg..g..g.','.ggggggg...g.g.','.ggggggg...g.g.','.ggggggg...g.g.','.ggggggg...g.g.','.ggggggg...g.g.','....gggg..g..g.','.....ggg....g..','......gg...g...','.......g.......'],
  mute:['.......g.......','......gg.......','.....ggg.......','....gggg.......','.ggggggg..r...r','.ggggggg...r.r.','.ggggggg....r..','.ggggggg...r.r.','.ggggggg..r...r','....gggg.......','.....ggg.......','......gg.......','.......g.......'],
  menu:['.gggggggggggg.','gggggggggggggg','..............','..............','..............','gggggggggggggg','gggggggggggggg','..............','..............','..............','gggggggggggggg','.gggggggggggg.'],
  pin:['...yyyyy...','..ywwyyyy..','.ywwyyyyyy.','.ywyyooyyy.','.yyyo..oyy.','.yyyo..oyy.','.yyyyoooyy.','..yyyyyyy..','..yyyyyyy..','...yyyyy...','....yyy....','.....y.....'],
- scroll:['....ooooooooooooo..','...oyyyyyyyyyyyyyo.','..oywgggggggggvoyo.','..oywgggggggggvoso.','..oywgssssssggvooo.','..oywgggggggggvo...','..oywgsssssaggvo...','..oywgggggggggvo...','..oywgsssgrrrgvo...','..oywggggrpprgvo...','.oooooooorrmrgoo...','oyyyyyyyyr.mrryo...','olllllllrlo.ros....','.ooooooooooooo.....'],
- sword:['............ww','...........wgw','..........wgad','.........wgad.','........wgad..','.......wgad...','..y...wgad....','..ly.wgad.....','...lywad......','....lyy.......','...bslyy......','..bs..lyy.....','.ys.....l.....','yy............'],
- shield:['......yy......','...yyyyyyyy...','.yyyccccccyyy.','.ycccaacccchy.','.ycccaacccchy.','.yaaaaaaaaahy.','.yaaaaaaaaahy.','.yhccaacccchy.','..yhcaaccchy..','..yyhaacchyy..','...yyhhchyy...','....yyhhyy....','.....lyyl.....','......ll......'],
+ scroll:['..kkkkkkkkkkkk...','.kyrrrrrrrrrrrk..','.kyggggggggggsk..','kkkggggggggggsk..','.kygghhhhhgggsk..','.kyggggggggggsk..','kkkgghhhhhgggsk..','.kyggggggggggsk..','.kygghhhgggrgsk..','kkkgggggggrrgsk..','.kyggggggrrggsk..','.kygggggrrgggsk..','.kyggggbyggggsk..','.kygggkggggggsk..','.kysssssssssssk..','..kkkkkkkkkkkk...'],
+ racket:['.......kkkkk..','......kwwywwk.','.....kwababawk','.....kwbababwk','.....kyababawk','.....kwbababwk','.....kwababawk','.....kkwwywwk.','....kykkkkkk..','...kyk........','..krk.........','.krk..........','krk...........','kk............'],
  magic:['......w.......','......w....y..','.....wgw......','....wagaw.....','...wagggaw....','.wwagggggaww..','...wagggaw....','....wagaw..w..','.....wgw..www.','..y...w....w..','......w.......','....a.........','...c..........'],
- herb:['....q.........','...qqq......q.','..qqqfq..qqqq.','..qqfff.qqqqq.','..qfqff.qqffq.','...fqffqqfff..','....ffqfff....','.....ffqq.....','...qqqfqff....','..qqfff.fff...','.qfff.f..ff...','.ff...f.......','.....f........'],
- bottle:['....yvvvy....','....sllls....','...ggwwwwg...','....gw..d....','....gww.d....','...gww...d...','..gwccccccd..','.gwgaaaaacch.','.gwgaaacccch.','.gacccccchhh.','..gacccchhh..','...dahhhhd...','....ddddd....'],
+ cake:['..............','....kkkkkk....','..kkwwwwwwkk..','.kwyywywywywk.','klywylyylywylk','kyylyywylyyyyk','klyywlyyywyylk','kslyyyyyyyylsk','koslllllllsook','ksswooooowsssk','.kslllllllsok.','..kksssssokk..','....kkkkkk....','..............'],
+ bottle:['.....kkkkk....','.....krrrk....','.....kgggk....','....kgwwwgk...','...kgwaaaagk..','...kggaaaahk..','...kgggggggk..','...khawwabhk..','...khwwwwahk..','...khawwaahk..','...kgggggggk..','...kgwaaaahk..','...kgaaccchk..','....kkkkkk....'],
  run:['.......ww....','......wwww...','.......ww....','...wwwww.....','..wwwww.ww...','.ww.www..ww..','....ww....ww.','...wwww......','..ww..ww.....','..w....ww....','.ww.....ww...','ww......ww...'],
  close:['gg......gg','ggg....ggg','.ggg..ggg.','..gggggg..','...gggg...','...gggg...','..gggggg..','.ggg..ggg.','ggg....ggg','gg......gg']
 };
@@ -2108,7 +2234,7 @@ function fieldHUD(){
     hit(m,y,h-m,24,action,'actionhint');hit(h,y,U-p-h,24,()=>openMenu('main'),'menuhint')
   }
   if(near&&!motion&&!route.length&&!toastT){
-    const label=near.name,w=tw(label)+25,y=midY+round(18*U/W);
+    const label=near.name,w=tw(label)+25,y=round((playerPoint().y-camY+18)*V/H);
     cut(midX-w/2,y,w,21,'#142332e8',4);diamond(midX-w/2+8,y+10);
     text(label,midX-w/2+15,y+10,cream);
     hit(midX-w/2,y,w,21,action,'act')
@@ -2172,43 +2298,50 @@ function menuBack(){
 function purchase(i){
   if(i===3){closeMenu();return}
   let cost=[5,8,25][i];
-  if(i===2&&P.blade){notify('已经装备了这把剑');return}
+  if(i===2&&P.racket){notify('已经装备碳纤球拍了');return}
   if(P.gold<cost){notify('金币不够');return}
-  if(i===2)P.blade=true;
+  if(i===2)P.racket=true;
   if(i===1)P.dew++;
   if(i===0)P.herbs++;
   P.gold-=cost;cue('get');save();
-  notify(['药草 +1','月露 +1','已装备精钢剑，攻击力 +3'][i])
+  notify(['松饼 +1','运动饮料 +1','已装备碳纤球拍，攻击力 +3'][i])
+}
+function equipment(){
+  const list=['深蓝运动校服','运动鞋',P.racket?'碳纤球拍':'训练球拍'];
+  if(P.chests.includes('band'))list.push('运动护腕');
+  if(P.quest===2)list.push('风铃');
+  return list
 }
 function menuData(){
   if(mode==='end')return {title:'风铃再响',lines:['完成高桥园的委托，获得 50 枚金币！','行走 '+P.steps+' 步    战胜 '+P.defeated.length+' 只魔物    宝箱 '+P.chests.length+'/4'],options:[
     ['继续探索',closeMenu],['重新冒险',()=>openMenu('reset')]
   ]};
   if(menu==='main')return {title:'风铃物语',lines:[zone()+'    ·    '+(canSave?'进度自动保存':'本次无法保存进度')],options:[
-    ['行囊与装备',()=>openMenu('bag'),'bag'],['当前委托',()=>openMenu('quest'),'scroll'],['操作说明',()=>openMenu('help'),'sword'],
-    [document.fullscreenElement?'退出全屏':'切换全屏',fullscreen],['回到校门',()=>{closeMenu();warp(0,0);notify('回到了高桥园')}],['重新开始',()=>openMenu('reset')]
+    ['书包与装备',()=>openMenu('bag'),'bag'],['当前委托',()=>openMenu('quest'),'scroll'],['操作说明',()=>openMenu('help'),'map'],
+    [document.fullscreenElement?'退出全屏':'切换全屏',fullscreen],['回到南门',()=>{closeMenu();warp(START.x,START.y);notify('回到了高桥园')}],['重新开始',()=>openMenu('reset')]
   ]};
-  if(menu==='bag')return {title:'行囊与装备',lines:[
-    '洛伊  Lv.'+level()+'    经验 '+P.exp+(level()===4?'':'/'+[0,10,24,46][level()])+'    攻击 '+attack(),
-    '体力 '+P.hp+'/'+maxHP()+'    魔力 '+P.mp+'/'+maxMP()+'    金币 '+P.gold,
-    (P.blade?'精钢剑':'旅行短剑')+(P.chests.includes('band')?'  ·  赤铜护腕':'')+(P.quest===2?'  ·  风铃':'')
-  ],options:[['药草 ×'+P.herbs+'    体力 +30',()=>useFromBag(0),'herb'],['月露 ×'+P.dew+'    魔力 +10',()=>useFromBag(1),'bottle'],['关闭',closeMenu]]};
-  if(menu==='quest')return {title:goal()[0],lines:[['校门旁的樱花树下，松老师正在等你。',cleared()?'前往东边的田径场，击败荆冠鹿王。':'打败两只魔物，收集萤火。求是楼前、东边的桥头就能遇到魔物。','回到校门，把风铃交给松老师。','鹿群重获自由，铃声回到了高桥园。'][P.quest],P.quest===1?'萤火   '+min(P.defeated.length,2)+' / 2      宝箱   '+P.chests.length+' / 4':'宝箱   '+P.chests.length+' / 4'],options:[
+  if(menu==='bag')return {title:'书包与装备',lines:[
+    '洛伊  Lv.'+level()+'    攻击 '+attack(),
+    '经验 '+P.exp+(level()===4?'':'/'+[0,10,24,46][level()])+'    金币 '+P.gold,
+    '体力 '+P.hp+'/'+maxHP()+'    魔力 '+P.mp+'/'+maxMP(),
+    equipment().slice(0,2).join('  ·  '),equipment().slice(2).join('  ·  ')
+  ],options:[['松饼 ×'+P.herbs+'    体力 +30',()=>useFromBag(0),'cake'],['运动饮料 ×'+P.dew+'    魔力 +10',()=>useFromBag(1),'bottle'],['关闭',closeMenu]]};
+  if(menu==='quest')return {title:goal()[0],lines:[['南门旁的松老师正在等你。',cleared()?'前往北边的操场，击败荆冠鹿王。':'打败两只魔物，收集萤火。求是楼旁、清溪桥北都能遇到魔物。','回到南门，把风铃交给松老师。','鹿群重获自由，铃声回到了高桥园。'][P.quest],P.quest===1?'萤火   '+min(P.defeated.length,2)+' / 2      宝箱   '+P.chests.length+' / 4':'宝箱   '+P.chests.length+' / 4'],options:[
     [P.quest===3?'继续探索':'前往目标',()=>{closeMenu();if(P.quest!==3)track()},'scroll'],['返回',menuBack]
   ]};
-  if(menu==='shop')return {title:'体育馆 · 补给',lines:['金币 '+P.gold+'    药草 ×'+P.herbs+'    月露 ×'+P.dew],options:[
-    ['药草   5 金币    体力 +30',()=>purchase(0),'herb'],
-    ['月露   8 金币    魔力 +10',()=>purchase(1),'bottle'],
-    [P.blade?'精钢剑   已装备':'精钢剑 25 金币   攻击 +3',()=>purchase(2),'sword'],
+  if(menu==='shop')return {title:'体育馆 · 器材室',lines:['金币 '+P.gold+'    松饼 ×'+P.herbs+'    运动饮料 ×'+P.dew],options:[
+    ['松饼   5 金币    体力 +30',()=>purchase(0),'cake'],
+    ['运动饮料   8 金币    魔力 +10',()=>purchase(1),'bottle'],
+    [P.racket?'碳纤球拍   已装备':'碳纤球拍 25 金币   攻击 +3',()=>purchase(2),'racket'],
     ['离开',closeMenu]
   ]};
   if(menu==='reset')return {title:'重新开始',lines:['重新开始会覆盖当前存档。'],options:[
-    ['保留进度',menuBack],['确认重新开始',()=>{P=fresh();closeMenu();warp(0,0)}]
+    ['保留进度',menuBack],['确认重新开始',()=>{P=fresh();closeMenu();warp(START.x,START.y)}]
   ]};
   return {title:'操作说明',lines:[
     '点击地面移动，点击人物对话。点击委托可自动前往目标。',
     '方向键 / WASD 移动和选择，空格 / Z 确认，Esc / X 返回。',
-    'G 地图  B 行囊  Q 追踪  M 静音  F 全屏',
+    'G 地图  B 书包  Q 追踪  M 静音  F 全屏',
     '敌人蓄力时选择防御，下回合再反击。体力不足可以去点心摊休息。'
   ],options:[['知道了',menuBack]]}
 }
@@ -2225,8 +2358,9 @@ function menuAccept(){menuData().options[sel]?.[1]()}
 function menuHUD(){
   const {title,lines,options}=menuData(),end=mode==='end';
   box(0,0,U,V,'#09142980');
-  const w=min(U-18,menu==='help'?347:279);
-  let words=lines.flatMap(t=>writeLines(t,w-33)),space=words.length*16;
+  const w=min(U-18,menu==='help'?347:menu==='bag'?329:279);
+  const portrait=menu==='bag'&&w>=250&&V>=295;
+  const words=lines.flatMap(t=>writeLines(t,w-(portrait?100:33))),space=words.length*16;
   const step=min(29,floor((V-70-space)/options.length)),head=end?49:32;
   const h=head+space+options.length*step+25,x=midX-floor(w/2),y=midY-floor(h/2);
   frame(x,y,w,h);
@@ -2235,7 +2369,18 @@ function menuHUD(){
   ico('close',x+w-17,y+16);
   hit(x+w-33,y,33,31,menuBack,'back');
   box(x+12,y+head-2,w-24,1,'#516372');
-  words.forEach((l,i)=>text(l,menu==='help'?x+15:midX,y+head+11+i*16,muted,menu==='help'?'left':'center'));
+  if(portrait){
+    const u=x+12,v=y+head+floor((space-75)/2)+3;
+    cut(u,v,63,75,'#0e1d31',3);cut(u+1,v+1,61,73,'#709294',2);
+    cut(u+2,v+2,59,71,'#415d71',2);
+    for(let j=0;j<6;j++)box(u+2,v+41+5*j,59,5,'hsl('+(192-j*3)+' 27% '+(40+j*4)+'%)');
+    shadow(u+31,v+68,15,3);
+    c.drawImage(humans[0][0][0],0,0,32,34,u-1,v+3,64,68)
+  }
+  words.forEach((l,i)=>{
+    const xx=portrait?x+85:menu==='help'?x+15:midX;
+    text(l,xx,y+head+11+i*16,portrait&&(i===0||i>=3)?cream:muted,portrait||menu==='help'?'left':'center')
+  });
   const y0=y+head+space+9;
   for(let i=0;i<options.length;i++){
     let yy=y0+i*step,a=x+12,b=w-24,active=i===sel;
@@ -2418,9 +2563,9 @@ screen.addEventListener('pointermove',e=>{
 });
 for(const k of ['pointerup','pointercancel','lostpointercapture'])screen.addEventListener(k,()=>{touchDir=-1;if(compact)hover=null});
 window.render_game_to_text=()=>JSON.stringify({
-  mode,area:zone(),coordinates:'tile (0,0) at Gaoqiao plaza. +x along the main walk (16,-5 px), +y toward dorms (5,16 px)',player:{...P,maxHP:maxHP(),maxMP:maxMP(),level:level(),attack:attack(),moving:!!motion,route:route.length},
+  mode,area:zone(),coordinates:'16 px per tile, +x east, -y north. South gate (0,9), field (24,-45)',player:{...P,equipment:equipment(),maxHP:maxHP(),maxMP:maxMP(),level:level(),attack:attack(),moving:!!motion,route:route.length},
   goal:goal(),atlas:mode==='map'?{cursor:mapCursor,landmarks:mapLabels}:undefined,adjacent:nearby()?.id,entities:entities.filter(e=>alive(e)&&onScreen(mx(e.x,e.y),my(e.x,e.y),8)).map(e=>[e.id,e.x,e.y]),
-  blockedDirections:dirs.map(([x,y])=>solid(x+P.x,y+P.y)),dialog:message?.pages[message.idx],
+  blockedDirections:dirs.map(([x,y])=>solid(x+P.x,y+P.y)),speaker:message?.name,dialog:message?.pages[message.idx],
   menu,selected:sel,choices:mode==='menu'||mode==='end'?menuData().options.map(a=>a[0]):mode==='battle'&&battle.phase==='pick'?moves().map(a=>a[0]):undefined,
   battle:battle?{...battle,enemy:battle.enemy.name,heavy:heavy(),maxHP:stats[battle.enemy.monster].hp}:undefined,soundOn,toast:toastT>0?toast:undefined
 });

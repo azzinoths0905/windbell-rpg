@@ -15,7 +15,7 @@ function resize(){
   W=world.width=Math.round(w/z);H=world.height=Math.round(h/z);
   scale=compact? Math.max(.85,Math.min(w/285,h/232)):Math.max(1.5,Math.min(w/655,h/370));
   if(!compact&&Math.abs(Math.round(scale)-scale)<.19)scale=Math.round(scale);
-  if(mode==='map')scale=max(1,min(w/355,h/465));
+  if(mode==='map')scale=max(1,min(w/390,h/510));
   U=overlay.width=Math.round(w/scale);V=overlay.height=Math.round(h/scale);
   midX=U>>1;midY=V>>1;
 }
@@ -51,14 +51,10 @@ function paint(w,h,fn){const old=c,l=layer(w,h);on(l);fn();c=old;return l}
 function shadow(x,y,r,h=4){oval(x,y,r,h,'#16473649');oval(x,y-1,round(r*.7),max(1,h-2),'#193f374c')}
 function spark(x,y,size=2,ink='#fffee4'){box(x,y-size,1,size*2+1,ink);box(x-size+1,y,size*2-1,1,ink)}
 let time=0,camX=0,camY=0;
-// A campus step is 16 pixels along the main axis plus a 5-pixel rise.
-// The field, atlas, cursor, collisions and routes use the same lattice.
-const TILE=16, OX=582, OY=720, mapWidth=2192,mapHeight=2128;
-const gx=x=>OX+16*x, gy=y=>OY+16*y;
-const mx=(x,y)=>gx(x)+5*y, my=(x,y)=>gy(y)-5*x;
-function toTile(dx,dy){
-  return {x:round((16*dx-5*dy)/281),y:round((5*dx+16*dy)/281)}
-}
+// The plaza is the origin, 16 pixels per step. North is negative Y.
+const TILE=16,OX=416,OY=1024,mapWidth=1536,mapHeight=1280;
+const gx=x=>OX+TILE*x,gy=y=>OY+TILE*y,mx=gx,my=(_,y)=>gy(y);
+function toTile(dx,dy){return {x:round(dx/TILE),y:round(dy/TILE)}}
 const fixed=layer(mapWidth,mapHeight), scenery=[],blocked=new Set(),ripples=[],smoke=[],flutters=[],torches=[];
 const grid=(x,y)=>(y+64)*192+x+64;
 const dirs=[[0,1],[-1,0],[1,0],[0,-1]];

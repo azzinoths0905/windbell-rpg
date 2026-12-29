@@ -5,17 +5,16 @@ const icons={
  heart:['.mm.mm..','mrrmrrm.','rprrrrrm','rrrrrrrm','.rrrrrm.','..rrrm..','...rm...','...m....'],
  mp:['...a....','..aac...','..aac...','.aaacc..','.agacch.','aagacchh','haaccchh','.hccchh.','..hhhh..'],
  coin:['..oooo..','.oyyvlo.','oywyyvlo','oyvllylo','oyvllylo','ovyylvlo','.olvvlo.','..oooo..'],
- bag:['......kkkkk......','.....kwvvvlk.....','....kklkkkskk....','...kyyyyyyyylk...','..kywllllllslsk..','..kllllllllslsk..','..klsllllllssok..','.kkosssssssookk..','klskkkkyyykkkklk.','klskylkywykllklsk','klskllkyvykllkssk','ksokllskkklllkosk','.kkklsssssssskko.','..ksooooooooosk..','...kkkkkkkkkkk...'],
+ bag:['......kkkkk......','.....kwvvvwk.....','....kkkaaakkk....','...kaawwwwwaak...','..kacchhhhhccak..','..kcahhhyyhhack..','..kachhhywhhcak..','.kkahhhhhhhhhakk.','kahhwwwwwwwwwhhak','kachkccccccckhcak','kchhkaaaayyakhhck','kchhkchhhyyckhhck','khhhkchhhhhckhhhk','.kkhkccccccckhkk.','...khhhhhhhhhk...','....kkkkkkkkk....'],
  sound:['.......g.......','......gg...g...','.....ggg....g..','....gggg..g..g.','.ggggggg...g.g.','.ggggggg...g.g.','.ggggggg...g.g.','.ggggggg...g.g.','.ggggggg...g.g.','....gggg..g..g.','.....ggg....g..','......gg...g...','.......g.......'],
  mute:['.......g.......','......gg.......','.....ggg.......','....gggg.......','.ggggggg..r...r','.ggggggg...r.r.','.ggggggg....r..','.ggggggg...r.r.','.ggggggg..r...r','....gggg.......','.....ggg.......','......gg.......','.......g.......'],
  menu:['.gggggggggggg.','gggggggggggggg','..............','..............','..............','gggggggggggggg','gggggggggggggg','..............','..............','..............','gggggggggggggg','.gggggggggggg.'],
  pin:['...yyyyy...','..ywwyyyy..','.ywwyyyyyy.','.ywyyooyyy.','.yyyo..oyy.','.yyyo..oyy.','.yyyyoooyy.','..yyyyyyy..','..yyyyyyy..','...yyyyy...','....yyy....','.....y.....'],
- scroll:['....ooooooooooooo..','...oyyyyyyyyyyyyyo.','..oywgggggggggvoyo.','..oywgggggggggvoso.','..oywgssssssggvooo.','..oywgggggggggvo...','..oywgsssssaggvo...','..oywgggggggggvo...','..oywgsssgrrrgvo...','..oywggggrpprgvo...','.oooooooorrmrgoo...','oyyyyyyyyr.mrryo...','olllllllrlo.ros....','.ooooooooooooo.....'],
- sword:['............ww','...........wgw','..........wgad','.........wgad.','........wgad..','.......wgad...','..y...wgad....','..ly.wgad.....','...lywad......','....lyy.......','...bslyy......','..bs..lyy.....','.ys.....l.....','yy............'],
- shield:['......yy......','...yyyyyyyy...','.yyyccccccyyy.','.ycccaacccchy.','.ycccaacccchy.','.yaaaaaaaaahy.','.yaaaaaaaaahy.','.yhccaacccchy.','..yhcaaccchy..','..yyhaacchyy..','...yyhhchyy...','....yyhhyy....','.....lyyl.....','......ll......'],
+ scroll:['..kkkkkkkkkkkk...','.kyrrrrrrrrrrrk..','.kyggggggggggsk..','kkkggggggggggsk..','.kygghhhhhgggsk..','.kyggggggggggsk..','kkkgghhhhhgggsk..','.kyggggggggggsk..','.kygghhhgggrgsk..','kkkgggggggrrgsk..','.kyggggggrrggsk..','.kygggggrrgggsk..','.kyggggbyggggsk..','.kygggkggggggsk..','.kysssssssssssk..','..kkkkkkkkkkkk...'],
+ racket:['.......kkkkk..','......kwwywwk.','.....kwababawk','.....kwbababwk','.....kyababawk','.....kwbababwk','.....kwababawk','.....kkwwywwk.','....kykkkkkk..','...kyk........','..krk.........','.krk..........','krk...........','kk............'],
  magic:['......w.......','......w....y..','.....wgw......','....wagaw.....','...wagggaw....','.wwagggggaww..','...wagggaw....','....wagaw..w..','.....wgw..www.','..y...w....w..','......w.......','....a.........','...c..........'],
- herb:['....q.........','...qqq......q.','..qqqfq..qqqq.','..qqfff.qqqqq.','..qfqff.qqffq.','...fqffqqfff..','....ffqfff....','.....ffqq.....','...qqqfqff....','..qqfff.fff...','.qfff.f..ff...','.ff...f.......','.....f........'],
- bottle:['....yvvvy....','....sllls....','...ggwwwwg...','....gw..d....','....gww.d....','...gww...d...','..gwccccccd..','.gwgaaaaacch.','.gwgaaacccch.','.gacccccchhh.','..gacccchhh..','...dahhhhd...','....ddddd....'],
+ cake:['..............','....kkkkkk....','..kkwwwwwwkk..','.kwyywywywywk.','klywylyylywylk','kyylyywylyyyyk','klyywlyyywyylk','kslyyyyyyyylsk','koslllllllsook','ksswooooowsssk','.kslllllllsok.','..kksssssokk..','....kkkkkk....','..............'],
+ bottle:['.....kkkkk....','.....krrrk....','.....kgggk....','....kgwwwgk...','...kgwaaaagk..','...kggaaaahk..','...kgggggggk..','...khawwabhk..','...khwwwwahk..','...khawwaahk..','...kgggggggk..','...kgwaaaahk..','...kgaaccchk..','....kkkkkk....'],
  run:['.......ww....','......wwww...','.......ww....','...wwwww.....','..wwwww.ww...','.ww.www..ww..','....ww....ww.','...wwww......','..ww..ww.....','..w....ww....','.ww.....ww...','ww......ww...'],
  close:['gg......gg','ggg....ggg','.ggg..ggg.','..gggggg..','...gggg...','...gggg...','..gggggg..','.ggg..ggg.','ggg....ggg','gg......gg']
 };
@@ -119,7 +118,7 @@ function fieldHUD(){
     hit(m,y,h-m,24,action,'actionhint');hit(h,y,U-p-h,24,()=>openMenu('main'),'menuhint')
   }
   if(near&&!motion&&!route.length&&!toastT){
-    const label=near.name,w=tw(label)+25,y=midY+round(18*U/W);
+    const label=near.name,w=tw(label)+25,y=round((playerPoint().y-camY+18)*V/H);
     cut(midX-w/2,y,w,21,'#142332e8',4);diamond(midX-w/2+8,y+10);
     text(label,midX-w/2+15,y+10,cream);
     hit(midX-w/2,y,w,21,action,'act')
@@ -183,43 +182,50 @@ function menuBack(){
 function purchase(i){
   if(i===3){closeMenu();return}
   let cost=[5,8,25][i];
-  if(i===2&&P.blade){notify('已经装备了这把剑');return}
+  if(i===2&&P.racket){notify('已经装备碳纤球拍了');return}
   if(P.gold<cost){notify('金币不够');return}
-  if(i===2)P.blade=true;
+  if(i===2)P.racket=true;
   if(i===1)P.dew++;
   if(i===0)P.herbs++;
   P.gold-=cost;cue('get');save();
-  notify(['药草 +1','月露 +1','已装备精钢剑，攻击力 +3'][i])
+  notify(['松饼 +1','运动饮料 +1','已装备碳纤球拍，攻击力 +3'][i])
+}
+function equipment(){
+  const list=['深蓝运动校服','运动鞋',P.racket?'碳纤球拍':'训练球拍'];
+  if(P.chests.includes('band'))list.push('运动护腕');
+  if(P.quest===2)list.push('风铃');
+  return list
 }
 function menuData(){
   if(mode==='end')return {title:'风铃再响',lines:['完成高桥园的委托，获得 50 枚金币！','行走 '+P.steps+' 步    战胜 '+P.defeated.length+' 只魔物    宝箱 '+P.chests.length+'/4'],options:[
     ['继续探索',closeMenu],['重新冒险',()=>openMenu('reset')]
   ]};
   if(menu==='main')return {title:'风铃物语',lines:[zone()+'    ·    '+(canSave?'进度自动保存':'本次无法保存进度')],options:[
-    ['行囊与装备',()=>openMenu('bag'),'bag'],['当前委托',()=>openMenu('quest'),'scroll'],['操作说明',()=>openMenu('help'),'sword'],
-    [document.fullscreenElement?'退出全屏':'切换全屏',fullscreen],['回到校门',()=>{closeMenu();warp(0,0);notify('回到了高桥园')}],['重新开始',()=>openMenu('reset')]
+    ['书包与装备',()=>openMenu('bag'),'bag'],['当前委托',()=>openMenu('quest'),'scroll'],['操作说明',()=>openMenu('help'),'map'],
+    [document.fullscreenElement?'退出全屏':'切换全屏',fullscreen],['回到南门',()=>{closeMenu();warp(START.x,START.y);notify('回到了高桥园')}],['重新开始',()=>openMenu('reset')]
   ]};
-  if(menu==='bag')return {title:'行囊与装备',lines:[
-    '洛伊  Lv.'+level()+'    经验 '+P.exp+(level()===4?'':'/'+[0,10,24,46][level()])+'    攻击 '+attack(),
-    '体力 '+P.hp+'/'+maxHP()+'    魔力 '+P.mp+'/'+maxMP()+'    金币 '+P.gold,
-    (P.blade?'精钢剑':'旅行短剑')+(P.chests.includes('band')?'  ·  赤铜护腕':'')+(P.quest===2?'  ·  风铃':'')
-  ],options:[['药草 ×'+P.herbs+'    体力 +30',()=>useFromBag(0),'herb'],['月露 ×'+P.dew+'    魔力 +10',()=>useFromBag(1),'bottle'],['关闭',closeMenu]]};
-  if(menu==='quest')return {title:goal()[0],lines:[['校门旁的樱花树下，松老师正在等你。',cleared()?'前往东边的田径场，击败荆冠鹿王。':'打败两只魔物，收集萤火。求是楼前、东边的桥头就能遇到魔物。','回到校门，把风铃交给松老师。','鹿群重获自由，铃声回到了高桥园。'][P.quest],P.quest===1?'萤火   '+min(P.defeated.length,2)+' / 2      宝箱   '+P.chests.length+' / 4':'宝箱   '+P.chests.length+' / 4'],options:[
+  if(menu==='bag')return {title:'书包与装备',lines:[
+    '洛伊  Lv.'+level()+'    攻击 '+attack(),
+    '经验 '+P.exp+(level()===4?'':'/'+[0,10,24,46][level()])+'    金币 '+P.gold,
+    '体力 '+P.hp+'/'+maxHP()+'    魔力 '+P.mp+'/'+maxMP(),
+    equipment().slice(0,2).join('  ·  '),equipment().slice(2).join('  ·  ')
+  ],options:[['松饼 ×'+P.herbs+'    体力 +30',()=>useFromBag(0),'cake'],['运动饮料 ×'+P.dew+'    魔力 +10',()=>useFromBag(1),'bottle'],['关闭',closeMenu]]};
+  if(menu==='quest')return {title:goal()[0],lines:[['南门旁的松老师正在等你。',cleared()?'前往北边的操场，击败荆冠鹿王。':'打败两只魔物，收集萤火。求是楼旁、清溪桥北都能遇到魔物。','回到南门，把风铃交给松老师。','鹿群重获自由，铃声回到了高桥园。'][P.quest],P.quest===1?'萤火   '+min(P.defeated.length,2)+' / 2      宝箱   '+P.chests.length+' / 4':'宝箱   '+P.chests.length+' / 4'],options:[
     [P.quest===3?'继续探索':'前往目标',()=>{closeMenu();if(P.quest!==3)track()},'scroll'],['返回',menuBack]
   ]};
-  if(menu==='shop')return {title:'体育馆 · 补给',lines:['金币 '+P.gold+'    药草 ×'+P.herbs+'    月露 ×'+P.dew],options:[
-    ['药草   5 金币    体力 +30',()=>purchase(0),'herb'],
-    ['月露   8 金币    魔力 +10',()=>purchase(1),'bottle'],
-    [P.blade?'精钢剑   已装备':'精钢剑 25 金币   攻击 +3',()=>purchase(2),'sword'],
+  if(menu==='shop')return {title:'体育馆 · 器材室',lines:['金币 '+P.gold+'    松饼 ×'+P.herbs+'    运动饮料 ×'+P.dew],options:[
+    ['松饼   5 金币    体力 +30',()=>purchase(0),'cake'],
+    ['运动饮料   8 金币    魔力 +10',()=>purchase(1),'bottle'],
+    [P.racket?'碳纤球拍   已装备':'碳纤球拍 25 金币   攻击 +3',()=>purchase(2),'racket'],
     ['离开',closeMenu]
   ]};
   if(menu==='reset')return {title:'重新开始',lines:['重新开始会覆盖当前存档。'],options:[
-    ['保留进度',menuBack],['确认重新开始',()=>{P=fresh();closeMenu();warp(0,0)}]
+    ['保留进度',menuBack],['确认重新开始',()=>{P=fresh();closeMenu();warp(START.x,START.y)}]
   ]};
   return {title:'操作说明',lines:[
     '点击地面移动，点击人物对话。点击委托可自动前往目标。',
     '方向键 / WASD 移动和选择，空格 / Z 确认，Esc / X 返回。',
-    'G 地图  B 行囊  Q 追踪  M 静音  F 全屏',
+    'G 地图  B 书包  Q 追踪  M 静音  F 全屏',
     '敌人蓄力时选择防御，下回合再反击。体力不足可以去点心摊休息。'
   ],options:[['知道了',menuBack]]}
 }
@@ -236,8 +242,9 @@ function menuAccept(){menuData().options[sel]?.[1]()}
 function menuHUD(){
   const {title,lines,options}=menuData(),end=mode==='end';
   box(0,0,U,V,'#09142980');
-  const w=min(U-18,menu==='help'?347:279);
-  let words=lines.flatMap(t=>writeLines(t,w-33)),space=words.length*16;
+  const w=min(U-18,menu==='help'?347:menu==='bag'?329:279);
+  const portrait=menu==='bag'&&w>=250&&V>=295;
+  const words=lines.flatMap(t=>writeLines(t,w-(portrait?100:33))),space=words.length*16;
   const step=min(29,floor((V-70-space)/options.length)),head=end?49:32;
   const h=head+space+options.length*step+25,x=midX-floor(w/2),y=midY-floor(h/2);
   frame(x,y,w,h);
@@ -246,7 +253,18 @@ function menuHUD(){
   ico('close',x+w-17,y+16);
   hit(x+w-33,y,33,31,menuBack,'back');
   box(x+12,y+head-2,w-24,1,'#516372');
-  words.forEach((l,i)=>text(l,menu==='help'?x+15:midX,y+head+11+i*16,muted,menu==='help'?'left':'center'));
+  if(portrait){
+    const u=x+12,v=y+head+floor((space-75)/2)+3;
+    cut(u,v,63,75,'#0e1d31',3);cut(u+1,v+1,61,73,'#709294',2);
+    cut(u+2,v+2,59,71,'#415d71',2);
+    for(let j=0;j<6;j++)box(u+2,v+41+5*j,59,5,'hsl('+(192-j*3)+' 27% '+(40+j*4)+'%)');
+    shadow(u+31,v+68,15,3);
+    c.drawImage(humans[0][0][0],0,0,32,34,u-1,v+3,64,68)
+  }
+  words.forEach((l,i)=>{
+    const xx=portrait?x+85:menu==='help'?x+15:midX;
+    text(l,xx,y+head+11+i*16,portrait&&(i===0||i>=3)?cream:muted,portrait||menu==='help'?'left':'center')
+  });
   const y0=y+head+space+9;
   for(let i=0;i<options.length;i++){
     let yy=y0+i*step,a=x+12,b=w-24,active=i===sel;

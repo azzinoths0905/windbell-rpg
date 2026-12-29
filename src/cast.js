@@ -1,163 +1,226 @@
-const heroInk={
- K:'#211f34',D:'#343050',h:'#443443',H:'#713e35',b:'#a65437',r:'#d27941',s:'#ffb451',
- A:'#ffda45',G:'#e68c26',L:'#fff89c',R:'#b22432',C:'#ee3e32',P:'#ff7644',
- t:'#bd673f',p:'#f6a965',f:'#ffda91',w:'#ffedbd',W:'#fffbee',i:'#56669a',
- B:'#25437d',a:'#2775b3',u:'#4ebae3',Y:'#f4c661',S:'#af6040',o:'#75422f'
+// 32×34 sprites. All students share the same tracksuit, including side and rear views.
+const schoolInk={
+  K:'#13192e',h:'#262438',H:'#383045',b:'#564151',r:'#7a5653',s:'#ae7870',
+  t:'#b35d49',p:'#ee9969',f:'#ffce93',w:'#ffe5b2',c:'#ed8561',
+  D:'#122344',N:'#193260',B:'#23437d',a:'#325798',u:'#5088c2',
+  W:'#fffdf2',g:'#d4edf4',G:'#93b6cb',i:'#67899e',
+  Y:'#ffcd54',L:'#fff4a0',R:'#96384a',C:'#eb5751',o:'#75422f'
 };
-const heroHead=[
-'..........KK....K.....',
-'......KKKKrHKKKKbK....',
-'...KKKbrbrrrbHbrbK.K..',
-'..KHbrrsrrssrrrbbKKbK.',
-'...KbrbbrrrrrbbrrbbHK.',
-'..KbbbHbbbbbHbbbbbHHK.',
-'.KHHHHHHHbHHHHbHHHHK..',
-'..KGAALLLLAAAAAAGGKK..',
-'.KHGGAAGGAAAAGAGGHHHK.',
-'KHHbHbHtHHHttKHtHbHHK.',
-'KHHHHPppKHHpppKtHHHHK.',
-'.KHHpfffwHfffffpHKHK..',
-'.KtpffKKfffffKKffptK..',
-'.KppfwKKfffffKKfftpK..',
-'..KtpfDDfffffDDfptK...',
-'...KHtpfwfffffppHK....',
-'.....KRtpppppptKK.....',
-'....KPRCCRRRCCCPK.....',
-'...KCRRPPCCCCRRRK.....'
+const studentFront=[
+ '........K....KK.......',
+ '......KKbKKKKbHKK.....',
+ '....KKHbbbbbHbbHHK....',
+ '...KHbbrrrrbbbbbHHK...',
+ '..KHbrbbrbrbbbbHHHHK..',
+ '..KHbbHHbbbbbHHHHHHK..',
+ '.KHHHHHHHHHHHHHHHHhhK.',
+ '.KHHHHHHhhHHHHhHHHhhK.',
+ '.KhhHHhHtphhHHthHHhhK.',
+ '.KhhhHtppthhHtpptHhhK.',
+ '.KhhhtffffhhpffffphhK.',
+ '..KhpfKKfffhfffKKfphK.',
+ '..KppwKKwffffffKKfptK.',
+ '..KtpwDDfffffffDDfpK..',
+ '...KtpccfffffffccpK...',
+ '....KKpffffffffppK....',
+ '......KtppppppptK.....'
 ];
-const heroBack=[
-'..........KK....K.....',
-'......KKKKrHKKKKbK....',
-'...KKKbrbrrrbHbrbK.K..',
-'..KHbrrsrrssrrrbbKKbK.',
-'...KbrbbrrrrrbbrrbbHK.',
-'..KbbbHbbbbbHbbbbbHHK.',
-'.KHHHHHHHbHHHHbHHHHK..',
-'..KGAALLLAGGAALLAGK...',
-'.KHGGAAGAGGAAGAGGHHHK.',
-'KHHbHHHHGHHGAHHHbHHHK.',
-'KHHHbbHHAGKHAGHHHHHHK.',
-'.KHHHHHAGHHHGAGHHHHK..',
-'.KHhHHAGHHHHHGAGHhhK..',
-'.KthhAGHHHHHHhGAGhtK..',
-'..KtHGhhhHHhhhhGGtK...',
-'...KHhhhhhhhhhGhHK....',
-'.....KRhRhRhRhhKK.....',
-'....KPRCCRRRCCCPK.....',
-'...KCRRPPCCCCRRRK.....'
+const studentBack=[
+ '........K....KK.......',
+ '......KKbKKKKbHKK.....',
+ '....KKHbbbbbHbbHHK....',
+ '...KHbbrrrrbbbbbHHK...',
+ '..KHbrbbrbrbbbbHHHHK..',
+ '..KHbbHHbbbbbHHHHHHK..',
+ '.KHHHHHHHHHHHHHHHHhhK.',
+ '.KHHHHHHHHHHHHHHHHhhK.',
+ '.KhhHHHHHHHHHHHHHHhhK.',
+ '.KhhhHHHHHHHHHHHHhhhK.',
+ '.KhhhhhHHHHHHHHHhhhhK.',
+ '..KhhhhhHHHHHHhhhhhK..',
+ '..KpphhhhhhhhhhhhhpK..',
+ '..KtthhhhhhhhhhhhhtK..',
+ '...KKhhKhhhhhhKhhKK...',
+ '.....KKhhKhhKhhKK.....',
+ '.......KKtppKKK.......'
 ];
-const heroSide=[
-'.........KK...K.......',
-'....K..KKbHKKKrK......',
-'..KKbKKbrrrHbrbKK.....',
-'..KHbrrsrrssrrrbHK....',
-'...KbrbbrrrrrbbbrbKK..',
-'..KbbbHbbbbbHbbbbbHK..',
-'..KHHHHHHHHHHHHHHHHK..',
-'..KGAALLLLAAAAAAGGK...',
-'.KHGGAAGGAAAAGAGGHKK..',
-'.KHHbHHHHHbbHttHHbHK..',
-'..KHHbbHHHHHppppKHHK..',
-'..KHHHHHppHffwffpK.K..',
-'..KhhHHfttpfffKKfK....',
-'..KhhHHptppfffKKfpK...',
-'...KhhHtpppfffDDfpK...',
-'...KhhhhhtpfffffptK...',
-'....KKRhhhHtppptKK....',
-'...KPRCCRRRCCCPRK.....',
-'...KCRRPPCCCCRRRK.....'
+const studentSide=[
+ '.........KK...K.......',
+ '......KKKbHKKKbK......',
+ '....KKHbbbHbbbbKK.....',
+ '...KHbbrrbbbbbbbHK....',
+ '..KHbrbbrbbrbbbbHHKK..',
+ '..KHbbHbbbbbbHHHHHHK..',
+ '.KHHHHHHHHHHHHHHHHhK..',
+ '.KHHHHHHHHHHHHhHHhhK..',
+ '.KhhHHHHHHHHHtthHhhK..',
+ '.KhhhHHHHHHHtppphhhK..',
+ '..KhhHHHhhhHffffphK...',
+ '..KhhhhptthfffKKfK....',
+ '..KhhhpfppffffKKfpK...',
+ '..KhhhtpppffffDDfpK...',
+ '...KhhhtpppfffccpK....',
+ '....KhhhhpfffffpK.....',
+ '.....KKhhhtppptK......'
 ];
-const elderInk={...heroInk,m:'#615465',v:'#9e92a0',l:'#ced2d4',g:'#efe5cf',e:'#fffbe1',q:'#35615d',a:'#379986',u:'#6cd4a6'};
-const elderHead=[
-'........KKKKKK........',
-'......KKlgggglKK......',
-'....KKggeeeeeeggKK....',
-'...KlgeeggggggeeglK...',
-'..KlgegppffffppggglK..',
-'..KlgpffffffffffpglK..',
-'..KggpfppffffppfpggK..',
-'.KlgpppffffffwfpppglK.',
-'.KlgpggggpffpggggpglK.',
-'.KglggleegppgeelgglgK.',
-'..KglKfKKpfppKKfKlgK..',
-'..KplpfDDpffpDDfplpK..',
-'..KtllppftpptfppllPK..',
-'...KlggeegttgeegglK...',
-'...KlgggglKKlgggglK...',
-'..KglvvllggggllvvlqK..',
-'...KqulggeeeegggluqK..',
-'...KqalggggggggllaqK..',
-'....KqulllllllvvaqK...',
-'......KqvvvvvvqqK.....'
+const ponytail=[
+ '.....KKK..............',
+ '...KKbrbKKKKKKKK......',
+ '..KHbrbHCCbbrrbbKK....',
+ '..KHbbhCRbbrrbbbbHK...',
+ '.KHhhhhRHrbbbrbbbbHK..',
+ '.KhhhKKHHHHbHHbbHHHK..',
+ '.KhhKKHHHHHHHHHHHHhhK.',
+ '.KhKKHHHHHHhHHhHHHhhK.',
+ '.KhKhhHHhhHtHhthHHhhK.',
+ '.KhKhhhhtptppptpthhhK.',
+ '.KhKhhhpffffffffffhhK.',
+ '.KhKhhpfKKffffffKKfhK.',
+ '.KhhhtpfKKwfffffKKpfK.',
+ 'KhhhhppfDDffffffDDptK.',
+ 'KhhhhhptccffffffccpK..',
+ '.KhhhKKpffffffffpphK..',
+ '..KKK..KtpppppptKKK...'
 ];
-const innHead=[
-'.........KKK..........',
-'.......KKrrrKK........',
-'.....KKbrrsrrbKK......',
-'....KbrbrrrrrbrbK.....',
-'...KrbPPPPPPPPPrbK....',
-'..KbbPLLeeeeellPPbK...',
-'..KHPLeeeeeeeeellHK...',
-'..KbLgglgggglggggbK...',
-'..KHbbbrrHbrbbrrbbK...',
-'.KHbrrbbHbbHHbbbrrHK..',
-'.KbrbHHfffHHfffHHrbK..',
-'.KbbHpffffffffffpHbK..',
-'.KHHpfKKffffffKKfpHK..',
-'.KHHpfKKffffffKKfpHK..',
-'.KbbtpCCffffffCCptbK..',
-'..KHbtppffffffpptbHK..',
-'..KbrbKCppppppCKbrbK..',
-'...KHKeegCRRCgeeKHK...',
-'....KClgggeeggglCK....'
+const teacherFront=[
+ '........KKKKKKK.......',
+ '......KKbbrrbHbKK.....',
+ '....KKbrrbHHHbhHHK....',
+ '...KbbbbHHHHhHbbHHK...',
+ '..KHbHHHHHHhthHHHHHK..',
+ '..KHHHHhhhtppptthHHK..',
+ '..KhHhttppfffffpptHK..',
+ '..KihpffffffffffffhiK.',
+ '..KihpHHHHffffHHHHhiK.',
+ '..KhtpffffffffffffthK.',
+ '..KhKKKKKKKffKKKKKKKK.',
+ '..KpKgWKKfKhhKfKKWgKpK',
+ '..KpKGfKKpKffKpKKfGKpK',
+ '..KtpfKKKKffffKKKKfptK',
+ '...KppffffffpfffffpK..',
+ '....KpffffppppfffpK...',
+ '.....KtppffffffpptK...',
+ '......KKtpppppptKK....'
+];
+const trackFront=[
+ '......KNaNNNNaNK......',
+ '....KKWBNgffgNBWKK....',
+ '...KWggBNNWWNNBggWK...',
+ '..KWuBNBBNggNBBNBuWK..',
+ '..KgBBKBNNGBLYNKBBgK..',
+ '..KgBBKBNNgNYYNKBBgK..',
+ '..KgBNKNNNgNNNNKNBgK..',
+ '..KGNNKNNNgNNNNKNNGK..',
+ '..KDDDKDNNGNNNDKDDDK..',
+ '..KpfpKDNDGDNNDKpfpK..',
+ '..KtptKDDDDDDDDKtptK..',
+ '...KKKKKKKKKKKKKKKK...'
+];
+const trackBack=[
+ '......KNaNNNNaNK......',
+ '....KKWBNNNNNNBWKK....',
+ '...KWggBBBBBBBBggWK...',
+ '..KWuBNggWWWWggNBuWK..',
+ '..KgBBKaBBBBBBaKBBgK..',
+ '..KgBBKBBNNNNBBKBBgK..',
+ '..KgBNKBNNNNNNBKNBgK..',
+ '..KGNNKNNNNNNNNKNNGK..',
+ '..KDDDKDNNNNNNDKDDDK..',
+ '..KpfpKDDNNNNDDKpfpK..',
+ '..KtptKDDDDDDDDKtptK..',
+ '...KKKKKKKKKKKKKKKK...'
+];
+const trackSide=[
+ '......KNaaNNNNK.......',
+ '.....KBBggggBBWK......',
+ '....KBNgWWWgaBgK......',
+ '....KNaBgWaBNNgK......',
+ '....KNNBgWaBNNgK......',
+ '....KNNBgGaBNNgK......',
+ '....KNNBgGBNNNGK......',
+ '....KDNBGBBNNNGK......',
+ '....KDDKDDDKNDGK......',
+ '.....KDKpfpKDDDK......',
+ '.....KDKtptKDDDK......',
+ '......KKKKKKKKK.......'
+];
+const teacherJacket=[
+ '.....KKWWggggWWKK.....',
+ '....KllmWWppWWmllK....',
+ '...KvlvmgWWWWgmvlvK...',
+ '..KvlvmllugguullmvvK..',
+ '..KlvmKlmWuugWmlKmlK..',
+ '..KlvmKmlWuugWlmKmlK..',
+ '..KlvmKlmgggggmlKmlK..',
+ '..KlvmKmlGWgWGllKmlK..',
+ '..KmmmKlmGuguGmlKmmK..',
+ '..KpfpKvmngggnmlKfpK..',
+ '..KtptKvmnDDDnmvKptK..',
+ '...KKKKmmnDDDnmmKKK...',
+ '......KKKKKKKKKK......'
 ];
 function personArt(type=0,dir=0,frame=0){
   return paint(32,34,()=>{
-    const side=dir===1||dir===2,facingLeft=dir===1,back=dir===3;
-    if(facingLeft){c.translate(32,0);c.scale(-1,1)}
-    const x=16,y=frame?2:1,colors=type===2?{...elderInk,q:'#a22e46',a:'#d84748',u:'#ff9175',C:'#e75b53'}:type===1?elderInk:heroInk;
+    const side=dir===1||dir===2,back=dir===3,teacher=type===1||type===4;
+    if(dir===1){c.translate(32,0);c.scale(-1,1)}
+    const y=frame?2:1;
+    const ink={...schoolInk};
+    if(type===1)Object.assign(ink,{l:'#dbb787',v:'#b18365',m:'#875f54',n:'#513e42',u:'#2777a0',h:'#353544',H:'#47475a',b:'#5e6270',r:'#8b91a1'});
+    if(type===2)Object.assign(ink,{h:'#30202f',H:'#452d3a',b:'#70404a',r:'#9c5949'});
+    if(type===3)Object.assign(ink,{h:'#142239',H:'#23314a',b:'#334767',r:'#4d6786'});
+    if(type===4)Object.assign(ink,{l:'#369397',v:'#266777',m:'#225065',n:'#19384e',u:'#e26643'});
     for(let i of [-1,1]){
-      let up=(frame===1&&i<0||frame===2&&i>0)?2:0;
-      let a=x+i*(side?(frame===0?1:4):3)-3,b=24-up;
-      cut(a,b,6,8,colors.K,1);box(a+1,b,4,3,colors.D);box(a+1,b+3,4,3,colors.o);box(a+1,b+3,2,1,colors.S);
-      if(side){box(a+3,b+4,4,3,colors.K);box(a+3,b+4,3,2,colors.o)}
+      const up=(frame===1&&i<0||frame===2&&i>0)?2:0;
+      const a=16+i*(side?(frame?4:1):3)-3,b=27-up;
+      cut(a,b-2,6,9,ink.K,1);box(a+1,b-2,4,6,teacher?ink.h:ink.N);
+      if(!teacher)box(a+(i===1?4:1),b-1,1,4,ink.g);
+      const shoe=a+(side?1:0);
+      cut(shoe,b+3,side?7:6,4,ink.K,1);
+      box(shoe+1,b+3,side?5:4,2,teacher?ink.o:ink.W);
+      box(shoe+1,b+4,side?5:4,1,teacher?ink.h:ink.G);
+      if(!teacher)d(shoe+2,b+3,ink.u)
     }
-    if(type===0&&!back&&dir!==1){
-      let k=frame===2?-1:0;
-      sprite(['......KKKK..','....KKPCCCKK','KKKKPCCRRRK.','.KPRRRKKKK..','..KKKK......'],colors,side?0:1,17+y+k)
+    const head=type===1?teacherFront:type===2?ponytail:side?studentSide:back?studentBack:studentFront;
+    sprite(teacher?teacherJacket:side?trackSide:back?trackBack:trackFront,ink,5,15+y);
+    sprite(head,ink,5,y-(type===1?1:0));
+    if(!back){
+      if(type===1){
+        box(11,y+10,2,2,ink.K);box(20,y+10,2,2,ink.K);
+        box(15,y+14,3,1,'#a95645')
+      }else if(side){
+        d(20,y+11,ink.W);d(21,y+14,'#c5684b')
+      }else{
+        d(type===2?13:11,y+11,ink.W);d(type===2?21:20,y+11,ink.W);
+        box(type===2?16:15,y+14,2,1,'#b95c4a')
+      }
     }
-    const body=type===1?[
-      '.....KKKKKKKKKKK......',
-      '...KKYqaaaaaaaYqKK....',
-      '..KuaaYggggggYqauqK...',
-      '..KaaqYlgllglYqqaqK...',
-      '..KqqqYaallaaYqaaKK...',
-      '..KppKYaqYqaaYqKfpK...',
-      '..KtpKYaqYqaaYqKptK...',
-      '...KKYaqqYqqaYYqKK....',
-      '....KYaqaYqaaYqaK.....',
-      '....KqqqYYqqqqqqK.....',
-      '.....KKKKKKKKKKK......'
-    ]:type===2?[
-      '....KKKKKKKKKKKKK.....','...KueeePRRRPPegeK....','..KaeelgleeeelgellK...','..KqllqgleeeeglqllK...','..KpqKqaYAAAAYaqKpK...','..KtpKallggggllqKpK...','...KKqalggggggllqK....','....KRallggggllaRK....','....KRqaaaqqaaaqRK....','.....KKKKKKKKKKKK.....'
-    ]:side?[
-      '.......KKKKKKKK.......','.....KKaaaaaauuK......','....KSSoKuuuuuaK......','....KSoKBaauuuaK......','....KooKBBaaaBaK......','....KooKYBBBBYYK......','.....KKKpfpKoYYK......','.......KpptKBBaK......','.......KKKKBDDDK......','........KKKKKKK.......'
-    ]:back?[
-      '.....KKKKKKKKKKKK.....','....KuKKKKKKKKKauK....','...KuaKSYYYYYSoKauK...','...KaaKSoSSSSooKaaK...','...KBaKooSGGSSoKaBK...','...KpfKoooooooSKfpK...','...KtpKSSSSSSSoKptK...','....KKDKKKKKKKBDKK....','......KBBBBBBBBK......','.......KKKKKKKK.......'
-    ]:[
-      '.....KKKKKKKKKKKK.....','....KuaCaRRRaaaauK....','...KuuKCaBwwBaKauuK...','...KaaKCaaBBaaKaaaK...','...KBBKRaauuaaKBBBK...','...KYYKoooYYooKYYKK...','...KpfKoooGAooKfpK....','...KptKaaBBBBaKptK....','....KKKBBBDDBBKKK.....','.......KKKKKKK........'
-    ];
-    sprite(body,colors,5,17+y);
-    sprite(type===1?elderHead:type===2?innHead:side?heroSide:back?heroBack:heroHead,colors,5,y);
-    if(type===1){
-      line(26,18,26,31,colors.K,3);box(27,19,1,13,colors.S);oval(27,17,3,3,colors.K);
-      oval(27,17,2,2,colors.G);box(26,15,2,2,colors.L);box(25,24,3,3,colors.t);box(25,24,3,2,colors.f)
+    if(!teacher&&!side&&!back){
+      // White piping, a stitched school badge and a narrow zipper pull.
+      box(18,19+y,2,2,ink.Y);d(18,19+y,ink.L);d(19,21+y,ink.L);
+      box(15,18+y,1,2,ink.W)
+    }
+    if(teacher){
+      // A staff pass and a hardback lesson planner under the left arm.
+      cut(15,22,5,5,ink.K,1);box(16,23,3,3,ink.W);box(16,23,3,1,ink.u);d(17,25,ink.i);
+      cut(6,19,8,10,ink.K,1);box(7,20,6,8,ink.R);box(8,20,5,1,ink.W);
+      box(8,21,1,7,ink.C);box(9,23,3,1,ink.Y);box(7,25,3,2,ink.f);box(7,27,2,1,ink.t);
+      if(type===4){
+        // The PE teacher wears a peaked cap and a whistle.
+        cut(6,0,20,8,ink.K,4);cut(7,1,18,7,ink.m,3);
+        cut(9,1,13,5,ink.l,2);box(9,5,13,2,ink.v);diamond(16,4,ink.W,2);
+        cut(5,6,23,4,ink.K,2);box(7,7,19,1,ink.v);box(8,8,17,1,ink.g);
+        box(15,24,4,2,ink.G);box(18,24,2,1,ink.W)
+      }
+    }else if(type===3){
+      oval(24,24,5,5,ink.K);oval(24,24,4,4,'#ec793a');
+      box(20,23,9,1,ink.o);box(24,20,1,9,ink.o);box(21,21,2,1,'#ffcd74');
+      for(let j of [-1,1]){box(24+j*2,22,1,4,ink.o);d(24+j*3,21,ink.o);d(24+j*3,26,ink.o)}
     }
   })
 }
-const humans=Array.from({length:3},(_,t)=>Array.from({length:t===0?4:1},(_,j)=>Array.from({length:t===0?3:1},(_,b)=>personArt(t,j,b))));
+const humans=Array.from({length:5},(_,t)=>Array.from({length:t===0?4:1},(_,j)=>Array.from({length:t===0?3:1},(_,b)=>personArt(t,j,b))));
 function catArt(x,y){
-  const ink={...heroInk,w:'#fff7d5'};
+  const ink={...schoolInk,r:'#d27941',s:'#ffb451',w:'#fff7d5'};
   sprite([
     '...K.....K.........',
     '..KrKKKKKrK........',

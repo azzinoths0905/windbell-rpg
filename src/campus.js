@@ -143,9 +143,9 @@ function drawHall(h){
   const top=floor(min(...outline.map(([x,y])=>my(x,y))))-rise-24;
   const w=ceil(max(...outline.map(([x,y])=>mx(x,y))))-left+12;
   const p=(x,y)=>[round(mx(x,y)-left),round(my(x,y)-top)];
-  const [rearCount,inset]=h.back||[2,34];
-  const ground=outline.map(([x,y],i)=>{
-    const [u,v]=p(x,y);return [u,v+(i<rearCount?inset:0)]
+  const back=min(...outline.map(t=>t[1]));
+  const ground=outline.map(([x,y])=>{
+    const [u,v]=p(x,y);return [u,v+(y<=back+.2?min(rise-1,29):0)]
   });
   area(outline.map(([x,y])=>[mx(x,y)+4,my(x,y)+6]),'#274c495d','#2e5a4544',8);
   const img=paint(w,base-top,()=>{
@@ -188,18 +188,31 @@ function drawHall(h){
     c.lineWidth=3;c.strokeStyle='#5390b3';c.stroke(outlinePath);
     c.clip(outlinePath);
     const tint=service==='shop'?['#235a77','#317c8e','#58a6a9','#4998a5','#31778b']:['#244364','#30639a','#4f90c8','#386fa4','#2b527b'];
-    const north=min(...outline.map(a=>a[1])),south=max(...outline.map(a=>a[1]));
+    const north=back,south=max(...outline.map(a=>a[1]));
     const west=min(...outline.map(a=>a[0])),east=max(...outline.map(a=>a[0]));
-    c.translate(OX-left,OY-top-rise);c.transform(1,-5/16,5/16,1,0,0);
+    c.translate(OX-left,OY-top-rise);
     const x=floor(west*16),y=floor(north*16),bw=ceil((east-west)*16),bh=ceil((south-north)*16);
     for(let k=-5;k<=bw+7;k++)box(x+k,y-4,1,bh+10,tint[(k+5)%5]);
     for(let k=2;k<bh;k+=7)box(x-4,y+k,bw+8,1,'#1e365077');
-    for(let k=0;k<bh;k+=39){
+    for(let k=0;k<bh;k+=49){
       box(x-5,y+k,bw+9,2,'#76b9db');box(x-5,y+k+2,bw+9,2,'#17334c')
     }
+    if(!service){
+      for(let col=0;col<2;col++){
+        let u=col===0?x+7:x+bw-13;
+        box(u,y+4,6,bh-8,'#182f47');
+        box(u+1,y+5,4,bh-11,'#7cc4d5');
+        box(u+1,y+5,1,bh-11,'#d5e7d4');
+        for(let k=0;k<bh-10;k+=8)box(u+1,y+7+k,4,2,'#37647e')
+      }
+      for(let v=y+22;v<y+bh-52;v+=76){
+        let u=round(x+bw/2);slab(u-11,v,23,13,tileBlue);
+        for(let i=0;i<3;i++)glazing(u-9+i*6,v+3,5,6,1)
+      }
+    }
     if(service){
-      for(let j=0;j<3;j++){
-        let u=x+14+j*(bw-28)/3;
+      for(let j=0;j<4;j++){
+        let u=x+14+j*(bw-28)/4;
         box(u,y+12,8,bh-24,'#284968');box(u+1,y+13,5,bh-26,'#98cfda');
         for(let k=0;k<bh-23;k+=12)box(u+1,y+12+k,6,2,'#346482')
       }
@@ -227,7 +240,7 @@ function drawHall(h){
       if(name)inscribe(u,v-28,name,cream,navy);
       else{oval(u,v-28,7,3,'#fff2bc');box(u-6,v-28,13,2,'#e98947');box(u-4,v-25,9,2,'#fff1cd')}
       for(let k of [-1,1]){
-        let xx=u+20*k,yy=v-round(6*k);
+        let xx=u+20*k,yy=v;
         slab(xx-6,yy-5,12,6,timber);
         for(let j=0;j<3;j++){tuft(xx-3+j*3,yy-6);flower(xx-3+j*3,yy-10+n(0,2),j%3,true)}
       }

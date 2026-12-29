@@ -265,9 +265,9 @@ function startBattle(e){
 }
 function heavy(){return battle.turn%3===(battle.enemy.monster===2?2:0)}
 function moves(){
-  if(battle.sub==='base')return [['攻击','sword'],['咒术','magic'],['防御','shield'],['道具','herb'],['逃跑','run']];
+  if(battle.sub==='base')return [['攻击','racket'],['咒术','magic'],['防御','bag'],['道具','cake'],['逃跑','run']];
   if(battle.sub==='magic')return [['星火术 5MP','magic'],['回春术 4MP','mp'],['返回','close']];
-  return [['药草 ×'+P.herbs,'herb'],['月露 ×'+P.dew,'bottle'],['返回','close']]
+  return [['松饼 ×'+P.herbs,'cake'],['饮料 ×'+P.dew,'bottle'],['返回','close']]
 }
 function battleKey(j){
   if(battle.phase!=='pick')return;
@@ -282,12 +282,12 @@ function battleBack(){
 }
 function useItem(j){
   if(j===0){
-    if(P.herbs<1)return '没有药草了';
+    if(P.herbs<1)return '没有松饼了';
     if(P.hp>=maxHP())return '体力已经满了';
     const k=min(maxHP()-P.hp,30);
     P.herbs--;P.hp+=k;return k
   }
-  if(P.dew<1)return '没有月露了';
+  if(P.dew<1)return '没有运动饮料了';
   if(P.mp>=maxMP())return '魔力已经满了';
   const k=min(maxMP()-P.mp,10);
   P.dew--;P.mp+=k;return k
@@ -308,7 +308,7 @@ function battleAccept(){
     b.value=k;b.msg='恢复了 '+k+(i?' 点魔力。':' 点体力。');b.anim='heal'
   }else if(m==='magic'){
     const cost=i===0?5:4;
-    if(P.mp<cost){notify('魔力不足，可以使用月露');return}
+    if(P.mp<cost){notify('魔力不足，可以使用运动饮料');return}
     if(i===1){
       if(P.hp===maxHP()){notify('体力已经满了');return}
       const k=min(maxHP()-P.hp,25);P.hp+=k;b.value=k;b.msg='回春术恢复了 '+k+' 点体力。';b.anim='heal'
@@ -317,13 +317,13 @@ function battleAccept(){
     }
     P.mp-=cost
   }else if(i===2){
-    b.msg='架起盾牌，下一回合攻击增强。';b.anim='shield';b.defend=true
+    b.msg='举起书包格挡，下回合攻击增强。';b.anim='shield';b.defend=true
   }else{
     dmg=round((attack()+n(0,3))*boost);b.anim='slash'
   }
   if(dmg){
     b.value=dmg;b.hp=max(0,b.hp-dmg);
-    b.msg=(boost>1?'反击！':'')+(b.anim==='fire'?'星火术':'挥剑')+'造成了 '+dmg+' 点伤害！'
+    b.msg=(boost>1?'反击！':'')+(b.anim==='fire'?'星火术':'挥拍')+'造成了 '+dmg+' 点伤害！'
   }
   b.timer=.57;b.phase='player';b.boost=false;b.sub='base';sel=0;toastT=0;cue(b.anim)
 }
@@ -346,7 +346,7 @@ function updateBattle(dt){
     b.phase='enemy';b.anim=b.defend?'block':'hurt';b.timer=.63;cue(b.anim);
     if(!b.defend)flash('#df4160',.17)
   }else{
-    if(!P.hp){b.result='lost';b.phase='done';b.msg='伙伴们把你送回了点心摊。';cue('hurt');return}
+    if(!P.hp){b.result='lost';b.phase='done';b.msg='同学们把你送回了点心摊。';cue('hurt');return}
     b.turn++;b.phase='pick';b.anim='';b.boost=b.defend;
     if(heavy())b.msg=e.name+' 正在蓄力，建议防御！'
     else if(b.boost)b.msg='防御成功！本回合攻击或咒术威力提升。'
@@ -356,11 +356,11 @@ function finishFight(){
   let b=battle;battle=null;mode='field';sel=0;stop();toastT=0;
   if(b.result==='win'){
     if(b.enemy.id==='boss'){
-      talk('荆冠鹿王',['最后一根荆棘落地，鹿王低下头。它把风铃送到你手心，身后探出几只小鹿的脑袋。','风铃轻响，萤火越过石桥，照亮了回校门的路。'],()=>{warp(3,0,3);interact(find('elder'))})
+      talk('荆冠鹿王',['最后一根荆棘落地，鹿王低下头。它把风铃送到你手心，身后探出几只小鹿的脑袋。','风铃轻响，萤火越过石桥，照亮了回校门的路。'],()=>{const teacher=find('elder');warp(teacher.x-1,teacher.y,2);interact(teacher)})
     }else if(P.defeated.length===2)talk('风铃的回声',['两簇萤火在操场上空汇合，荆棘结界消散了。去跑道中央找鹿王吧！'])
     else notify('战斗胜利！'+(P.defeated.length===1?'获得一簇萤火。':''))
   }else if(b.result==='lost'){
-    rest();warp(5,6,0);notify('你在点心摊旁醒来，体力和魔力已回满。')
+    rest();const stall=find('moon');warp(stall.x,stall.y+1,0);notify('你在点心摊旁醒来，体力和魔力已回满。')
   }else notify('离开了战斗');
   save()
 }
@@ -392,10 +392,24 @@ function drawBattle(){
   }
   if(b.phase==='player'&&t>.12){
     if(b.anim==='slash'){
-      let y1=v-h*.94,u=x+h*.42,z=clamp((.58-t)*4,0,1),f=clamp((.38-t)*4,0,1);
-      line(u-h*f,y1+h*f,u-h*z,y1+h*z,'#ff9f48',5);
-      line(u-h*f,y1+h*f,u-h*z,y1+h*z,'#fffad6',3);
-      spark(u-h*z,y1+h*z,7,'#fffcac')
+      const travel=clamp((.57-t)/.27,0,1);
+      const x0=x+h*.76,y0=v+h*.38,impactY=v-h*.48;
+      const px=q=>x0+(x-x0)*q,py=q=>y0+(impactY-y0)*q-h*.09*sin(q*PI);
+      if(travel<1){
+        // The shuttlecock travels cork first, with a tapered trail.
+        let q=max(0,travel-.25);
+        line(px(q),py(q),px(travel),py(travel),'#ffc362',4);
+        line(px(q),py(q),px(travel),py(travel),'#fff7d2',2);
+        const u=px(travel),z=py(travel);
+        for(let j=-1;j<=1;j++)line(u,z,u+8+j*4,z+8-j*4,'#f9ffff',3);
+        line(u+2,z+4,u+4,z+2,'#4d91cc',2);oval(u,z,3,3,'#ffd264');oval(u,z-1,2,2,white)
+      }else{
+        for(let j=0;j<8;j++){
+          const a=j*PI/4,r=h*(.30-t);
+          line(x+cos(a)*r,impactY+sin(a)*r,x+cos(a)*(r+9),impactY+sin(a)*(r+9),'#ffb348',3)
+        }
+        spark(x,impactY,round(5+h*t*.42),'#fffbcf')
+      }
     }else if(b.anim==='fire'){
       for(let j=0;j<23;j++){
         let q=(hash(j,11)+(.57-t)*2)%1,u=cx+(hash(j,42)-.5)*h*.87+sin(q*5+j)*4,y=v-q*h;
@@ -434,7 +448,7 @@ function battleHUD(){
     buttonIcon(soundOn?'sound':'mute',U-pad-28,pad,28,toggleSound)
   }
   if(b.anim==='shield'||b.anim==='block'){
-    c.globalAlpha=clamp(b.timer*4,0,1);ico('shield',midX,round(y-33),3);
+    c.globalAlpha=clamp(b.timer*4,0,1);ico('bag',midX,round(y-33),3);
     for(let j=0;j<6;j++)spark(midX+cos(time*4+j)*29,y-33+sin(time*4+j)*24,2,'#edffff');c.globalAlpha=1
   }
   if(b.phase==='done'){
@@ -461,7 +475,7 @@ function battleHUD(){
   let txt=b.msg;
   if(b.phase==='pick'){
     if(b.sub==='magic')txt=sel===0?'星火术 · 造成火焰伤害':sel===1?'回春术 · 恢复 25 点体力':'返回战斗指令';
-    else if(b.sub==='item')txt=sel===0?'药草 · 恢复 30 点体力':sel===1?'月露 · 恢复 10 点魔力':'返回战斗指令';
+    else if(b.sub==='item')txt=sel===0?'松饼 · 恢复 30 点体力':sel===1?'运动饮料 · 恢复 10 点魔力':'返回战斗指令';
     else if(!heavy()&&sel===2)txt='防御减伤，强化下一回合的攻击。'
   }
   if(narrow&&tw(txt)>w-20)txt=txt.replace('下一回合','下回合').replace('本回合','');

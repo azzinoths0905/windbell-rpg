@@ -110,9 +110,9 @@ screen.addEventListener('pointermove',e=>{
 });
 for(const k of ['pointerup','pointercancel','lostpointercapture'])screen.addEventListener(k,()=>{touchDir=-1;if(compact)hover=null});
 window.render_game_to_text=()=>JSON.stringify({
-  mode,area:zone(),coordinates:'tile (0,0) at Gaoqiao plaza. +x along the main walk (16,-5 px), +y toward dorms (5,16 px)',player:{...P,maxHP:maxHP(),maxMP:maxMP(),level:level(),attack:attack(),moving:!!motion,route:route.length},
+  mode,area:zone(),coordinates:'16 px per tile, +x east, -y north. South gate (0,9), field (24,-45)',player:{...P,equipment:equipment(),maxHP:maxHP(),maxMP:maxMP(),level:level(),attack:attack(),moving:!!motion,route:route.length},
   goal:goal(),atlas:mode==='map'?{cursor:mapCursor,landmarks:mapLabels}:undefined,adjacent:nearby()?.id,entities:entities.filter(e=>alive(e)&&onScreen(mx(e.x,e.y),my(e.x,e.y),8)).map(e=>[e.id,e.x,e.y]),
-  blockedDirections:dirs.map(([x,y])=>solid(x+P.x,y+P.y)),dialog:message?.pages[message.idx],
+  blockedDirections:dirs.map(([x,y])=>solid(x+P.x,y+P.y)),speaker:message?.name,dialog:message?.pages[message.idx],
   menu,selected:sel,choices:mode==='menu'||mode==='end'?menuData().options.map(a=>a[0]):mode==='battle'&&battle.phase==='pick'?moves().map(a=>a[0]):undefined,
   battle:battle?{...battle,enemy:battle.enemy.name,heavy:heavy(),maxHP:stats[battle.enemy.monster].hp}:undefined,soundOn,toast:toastT>0?toast:undefined
 });
