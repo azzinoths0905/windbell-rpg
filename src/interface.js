@@ -150,7 +150,7 @@ function dialog(){
   frame(x,y,w,h);
   if(pic){
     cut(x+10,y+10,62,62,'#43596a',3);
-    c.drawImage(humans[message.portrait][0][0],0,0,32,31,x+9,y+10,64,62)
+    c.drawImage(portraits[message.portrait],0,0,64,62,x+9,y+10,64,62)
   }
   text(message.name,x+offset,y+17,gold);
   if(message.pages.length>1)text(message.idx+1+' / '+message.pages.length,x+w-17,y+17,muted,'right');
@@ -259,7 +259,7 @@ function menuHUD(){
     cut(u+2,v+2,59,71,'#415d71',2);
     for(let j=0;j<6;j++)box(u+2,v+41+5*j,59,5,'hsl('+(192-j*3)+' 27% '+(40+j*4)+'%)');
     shadow(u+31,v+68,15,3);
-    c.drawImage(humans[0][0][0],0,0,32,34,u-1,v+3,64,68)
+    c.drawImage(portraits[0],u-1,v+3)
   }
   words.forEach((l,i)=>{
     const xx=portrait?x+85:menu==='help'?x+15:midX;
