@@ -174,7 +174,7 @@ function hud(){
 function openMenu(k,s=0){
   stop();menu=k;mode='menu';sel=s;toastT=0;cue('ok')
 }
-function closeMenu(){mode='field';menu='';sel=0;toastT=0;cue('tap')}
+function closeMenu(){const atlas=mode==='map';mode='field';if(atlas)resize();menu='';sel=0;toastT=0;cue('tap')}
 function menuBack(){
   if(mode==='end'||menu==='main'||menu==='bag'){closeMenu();return}
   if(menu==='reset'){openMenu('main',5);return}

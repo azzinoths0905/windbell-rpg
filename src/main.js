@@ -54,7 +54,11 @@ function fullscreen(){
 window.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.altKey||e.metaKey)return;
   let code=e.code;
-  if(e.repeat){if(controlsMap[code]!==undefined||code==='Space')e.preventDefault();return}
+  if(e.repeat){
+    if(controlsMap[code]!==undefined||code==='Space')e.preventDefault();
+    if(mode==='map'&&controlsMap[code]!==undefined)mapKey(controlsMap[code]);
+    return
+  }
   activate();
   if(controlsMap[code]!==undefined)moveKey(controlsMap[code]);
   else if(['Space','KeyZ','Enter','KeyE'].includes(code))accept();
@@ -76,13 +80,13 @@ function worldPoint(pt){
   const x=pt.x*W/U+camX,y=pt.y*H/V+camY;
   const objs=entities.filter(a=>{
     if(!alive(a))return false;
-    const dx=abs(mx(a.x)-x),dy=y-my(a.y),tall=a.type!==undefined||a.door||a.monster!==undefined;
+    const dx=abs(mx(a.x,a.y)-x),dy=y-my(a.x,a.y),tall=a.type!==undefined||a.door||a.monster!==undefined;
     if(a.id==='well'||a.id==='isle')return dx<41&&dy>=-67&&dy<9;
     if(a.id==='moon')return dx<=32&&dy>-44&&dy<9;
     return dx<(a.door?45:a.monster===2?24:12)&&dy>=-(a.id==='elder'||a.monster===2?46:a.door?90:tall?26:18)&&dy<=9
   });
   const obj=objs.find(a=>!a.door)||objs[0];
-  return {x:round((x-OX)/16),y:round((y-OY)/16),obj}
+  return {...toTile(x-OX,y-OY),obj}
 }
 screen.addEventListener('pointerdown',e=>{
   if(e.button>0)return;
@@ -106,8 +110,8 @@ screen.addEventListener('pointermove',e=>{
 });
 for(const k of ['pointerup','pointercancel','lostpointercapture'])screen.addEventListener(k,()=>{touchDir=-1;if(compact)hover=null});
 window.render_game_to_text=()=>JSON.stringify({
-  mode,area:zone(),coordinates:'tile (0,0) at Gaoqiao plaza. +x east, +y south',player:{...P,maxHP:maxHP(),maxMP:maxMP(),level:level(),attack:attack(),moving:!!motion,route:route.length},
-  goal:goal(),atlas:mode==='map'?{cursor:mapCursor,landmarks:mapLabels}:undefined,adjacent:nearby()?.id,entities:entities.filter(e=>alive(e)&&onScreen(mx(e.x),my(e.y),8)).map(e=>[e.id,e.x,e.y]),
+  mode,area:zone(),coordinates:'tile (0,0) at Gaoqiao plaza. +x along the main walk (16,-5 px), +y toward dorms (5,16 px)',player:{...P,maxHP:maxHP(),maxMP:maxMP(),level:level(),attack:attack(),moving:!!motion,route:route.length},
+  goal:goal(),atlas:mode==='map'?{cursor:mapCursor,landmarks:mapLabels}:undefined,adjacent:nearby()?.id,entities:entities.filter(e=>alive(e)&&onScreen(mx(e.x,e.y),my(e.x,e.y),8)).map(e=>[e.id,e.x,e.y]),
   blockedDirections:dirs.map(([x,y])=>solid(x+P.x,y+P.y)),dialog:message?.pages[message.idx],
   menu,selected:sel,choices:mode==='menu'||mode==='end'?menuData().options.map(a=>a[0]):mode==='battle'&&battle.phase==='pick'?moves().map(a=>a[0]):undefined,
   battle:battle?{...battle,enemy:battle.enemy.name,heavy:heavy(),maxHP:stats[battle.enemy.monster].hp}:undefined,soundOn,toast:toastT>0?toast:undefined

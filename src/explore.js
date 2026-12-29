@@ -1,29 +1,33 @@
 const entities=[
  {id:'elder',x:3,y:-1,name:'松老师',type:1},
- {id:'host',x:-6,y:6,name:'点心摊主',type:2},
- {id:'cat',x:-4,y:1,name:'橘子'},
- {id:'inn',x:-1,y:24,name:'食堂',door:true},
- {id:'moon',x:-8,y:5,name:'点心摊',door:true},
- {id:'shop',x:10,y:24,name:'体育馆 · 补给',door:true},
- {id:'well',x:9,y:-2,name:'御碑亭',door:true},
- {id:'isle',x:3,y:6,name:'岛亭',door:true},
- {id:'west',x:-10,y:-8,name:'旧木箱',chest:true},
- {id:'herb',x:36,y:-3,name:'药草箱',chest:true},
- {id:'band',x:9,y:15,name:'南楼宝箱',chest:true},
- {id:'spring',x:5,y:27,name:'月光宝箱',chest:true},
- {id:'bud',x:4,y:-7,name:'芽豆兽',monster:0},
- {id:'bee',x:20,y:0,name:'灯羽蜂',monster:1},
- {id:'bud2',x:4,y:19,name:'芽豆兽',monster:0},
- {id:'bee2',x:20,y:15,name:'灯羽蜂',monster:1},
- {id:'boss',x:29,y:9,name:'荆冠鹿王',monster:2}
+ {id:'host',x:7,y:6,name:'点心摊主',type:2},
+ {id:'cat',x:2,y:1,name:'橘子'},
+ {id:'inn',x:10,y:47,name:'用餐处',door:true},
+ {id:'moon',x:6,y:5,name:'点心摊',door:true},
+ {id:'shop',x:23,y:47,name:'体育馆 · 补给',door:true},
+ {id:'well',x:22,y:-4,name:'御碑亭',door:true},
+ {id:'isle',x:11,y:11,name:'岛亭',door:true},
+ {id:'west',x:-2,y:-12,name:'旧木箱',chest:true},
+ {id:'herb',x:56,y:6,name:'药草箱',chest:true},
+ {id:'band',x:10,y:26,name:'南楼宝箱',chest:true},
+ {id:'spring',x:17,y:51,name:'月光宝箱',chest:true},
+ {id:'bud',x:13,y:-12,name:'芽豆兽',monster:0},
+ {id:'bee',x:32,y:0,name:'灯羽蜂',monster:1},
+ {id:'bud2',x:16,y:33,name:'芽豆兽',monster:0},
+ {id:'bee2',x:31,y:26,name:'灯羽蜂',monster:1},
+ {id:'boss',x:45,y:24,name:'荆冠鹿王',monster:2}
 ];
 const find=id=>entities.find(e=>e.id===id);
-const SAVE='bell-gaoqiao:v1',START={x:0,y:0,dir:0,hp:38,mp:12,exp:0,gold:12,herbs:2,dew:1,quest:0,defeated:[],chests:[],steps:0,well:false,blade:false};
+const SAVE='bell-gaoqiao:v1',START={plan:2,x:0,y:0,dir:0,hp:38,mp:12,exp:0,gold:12,herbs:2,dew:1,quest:0,defeated:[],chests:[],steps:0,well:false,blade:false};
 function fresh(){return {...START,defeated:[],chests:[]}}
 function loadSave(){
   try{
     const s=JSON.parse(localStorage.getItem(SAVE));
-    if(s&&Array.isArray(s.defeated)&&Array.isArray(s.chests)&&Number.isInteger(s.x)&&s.hp>0)return {...fresh(),...s}
+    if(s&&Array.isArray(s.defeated)&&Array.isArray(s.chests)&&Number.isInteger(s.x)&&s.hp>0){
+      // Keep the adventure from the old rectangular campus, but discard its obsolete tile.
+      if(s.plan!==START.plan)Object.assign(s,{plan:START.plan,x:0,y:0,dir:0});
+      return {...fresh(),...s}
+    }
   }catch{}
   return fresh()
 }
@@ -36,20 +40,20 @@ const attack=()=>10+3*(level()-1)+(P.chests.includes('band')?4:0)+(P.blade?3:0);
 const cleared=()=>P.defeated.length>=2;
 const alive=e=>e.monster===undefined||!P.defeated.includes(e.id);
 const between=(a,b)=>abs(a.x-b.x)+abs(a.y-b.y);
-const reach=(x,y,e)=>e.id==='isle'?x===5&&abs(y-6)<=1:abs(x-e.x)+abs(y-e.y)<=1;
+const reach=(x,y,e)=>e.id==='isle'?abs(x-11)<=1&&y===7:abs(x-e.x)+abs(y-e.y)<=1;
 function zone(){
   let {x,y}=P;
-  for(let [u,v,name,ver] of bridges)if(abs(x-u)<(ver?1:2)&&abs(y-v)<(ver?1.6:1))return name;
-  if(x>=21)return y< -2?'篮球场':'田径场';
-  if(y>=2&&y<9&&x< -4)return '点心摊';
-  if(y>=28)return '宿舍区';
-  if(y>=20)return x<=4?'食堂':'体育馆';
-  if(y>=10)return '南大楼';
-  if(y<=-6)return x< -3?'实验楼':x<14?'求是楼':'综合楼';
-  if(x>=7&&x<=12&&y<=-1)return '御碑亭';
-  if(y>1&&y<9&&x>0)return x<7?'岛亭':'行政楼';
-  if(x>=16)return '操场西路';
-  if(x< -3&&y<2)return '西校门';
+  const bridge=bridgeAt(x,y);
+  if(bridge)return bridge[2];
+  if(x>=33&&y>=-4)return y<=5?'篮球场':'田径场';
+  if(y>=52)return '宿舍区';
+  if(y>=30&&x<30)return x<=15?'用餐处':'体育馆';
+  if(y>15&&x<29)return '南大楼';
+  if(y<=-10||y< -4&&x>=31)return x<5?'实验楼':x<31?'求是楼':'综合楼';
+  if(x>=18&&x<28&&y<=-1)return '御碑亭';
+  if(y>1&&y<16&&x>6&&x<28)return x<16?'岛亭':'行政楼';
+  if(x>=29)return '操场西路';
+  if(x< -3)return '西校门';
   return '高桥园'
 }
 function goal(){
@@ -77,16 +81,21 @@ function solid(x,y){
   return entities.some(e=>e.x===x&&e.y===y&&alive(e))
 }
 function routeTo(x,y,obj=null){
-  let head={x:P.x,y:P.y},queue=[head],idx=0,seen=new Set([grid(head.x,head.y)]),best=head,bestD=Infinity;
-  const pos={x,y};
-  while(idx<queue.length){
-    let a=queue[idx++],l=between(a,pos);
-    if(l<bestD){best=a;bestD=l}
-    if(obj?reach(a.x,a.y,obj):!l){best=a;bestD=0;break}
-    for(let j of [2,1,3,0]){
-      const u=a.x+dirs[j][0],v=a.y+dirs[j][1],k=grid(u,v);
-      if(seen.has(k)||solid(u,v))continue;
-      seen.add(k);queue.push({x:u,y:v,parent:a,dir:j})
+  // Integer travel costs keep the guide on paths and bridges when a lawn is also passable.
+  const head={x:P.x,y:P.y},buckets=[[head]],costs=new Map([[grid(P.x,P.y),0]]),pos={x,y};
+  let best=head,bestD=Infinity;
+  search:for(let cost=0;cost<buckets.length;cost++){
+    for(const a of buckets[cost]||[]){
+      if(cost!==costs.get(grid(a.x,a.y)))continue;
+      const l=between(a,pos);
+      if(l<bestD){best=a;bestD=l}
+      if(obj?reach(a.x,a.y,obj):!l){best=a;bestD=0;break search}
+      for(let j of [2,1,3,0]){
+        const u=a.x+dirs[j][0],v=a.y+dirs[j][1],k=grid(u,v);
+        const next=cost+(paved.has(k)?2:3);
+        if(costs.get(k)<=next||solid(u,v))continue;
+        costs.set(k,next);(buckets[next]??=[]).push({x:u,y:v,parent:a,dir:j})
+      }
     }
   }
   const path=[];
@@ -134,7 +143,7 @@ function step(j){
     else if(e)notify('交互  ·  '+e.name,.75);
     return
   }
-  motion={dx,dy,t:0,dur:route.length?.126:.145};
+  motion={dx,dy,t:0,dur:route.length?.093:.145};
   P.x=x;P.y=y;P.steps++
 }
 function updateField(dt){
@@ -190,7 +199,7 @@ function interact(e){
       else talk('园丁 · 松老师',['风里有铃声，树下有鹿鸣。再去高桥园走一圈吧。'],null,1);
       break;
     case 'host':case 'inn':case 'moon':
-      rest();flash();talk(e.id==='inn'?'食堂':'点心摊 · 芙拉',['来一块刚出炉的高桥松饼吧。酥皮里裹着甜豆沙，体力和魔力全恢复了！'],null,2);break;
+      rest();flash();talk(e.id==='inn'?'用餐处':'点心摊 · 芙拉',['来一块刚出炉的高桥松饼吧。酥皮里裹着甜豆沙，体力和魔力全恢复了！'],null,2);break;
     case 'isle':talk('岛亭',['石桥边传来一阵琴声，水面上的落花也跟着绕起圈来。']);break;
     case 'shop':openMenu('shop');break;
     case 'well':
@@ -202,7 +211,8 @@ function interact(e){
 }
 const playerPoint=()=>{
   const t=motion?1-motion.t/motion.dur:0;
-  return {x:round(mx(P.x)-(motion?.dx||0)*16*t),y:round(my(P.y)-(motion?.dy||0)*16*t)}
+  const x=P.x-(motion?.dx||0)*t,y=P.y-(motion?.dy||0)*t;
+  return {x:round(mx(x,y)),y:round(my(x,y))}
 };
 function onScreen(x,y,pad=50){return x>=camX-pad&&y>=camY-pad&&x<=camX+W+pad&&y<=camY+H+pad}
 function sceneryFx(){
@@ -236,8 +246,8 @@ function pollen(){
     let a=sin(i*18+time*2);
     if(a>.35){c.globalAlpha=a*.85;if(i%3===0)spark(camX+x,camY+y,2,'#fffcc1');else box(camX+x,camY+y,2,1,'#fffab1')}
   }c.globalAlpha=1;
-  for(let [i,j,k] of [[-10,-1,0],[-2,4,2],[5,5,4],[-3,-4,3],[15,3,0],[21,-3,1],[27,4,4],[36,1,1],[41,-4,2]]){
-    let x=mx(i)+sin(time*.7+k)*11,y=my(j)+cos(time*1.5+k)*4-6;
+  for(let [i,j,k] of [[-8,-1,0],[2,-2,2],[5,5,4],[-3,-4,3],[15,3,0],[21,-3,1],[27,4,4],[32,14,1],[39,39,2],[9,23,1],[22,26,4]]){
+    let x=mx(i,j)+sin(time*.7+k)*11,y=my(i,j)+cos(time*1.5+k)*4-6;
     if(!onScreen(x,y))continue;
     let a=abs(sin(time*7+k))>.38?2:1;
     box(x-1,y,3,1,'#4a4344');box(x-a,y-a,a,2,'#ffdf77');box(x+1,y-a,a,2,'#fff7b1');d(x-a,y,'#ee8d46');d(x+a,y,'#ffaf3d')
@@ -267,7 +277,7 @@ function drawField(){
   on(world);
   const a=playerPoint();
   // On portrait displays, leave enough room for the entire school plaque at spawn.
-  const pad=max(0,146-W/2)*max(0,1-abs(a.x-OX)/120-abs(a.y-OY)/120);
+  const pad=max(0,168-W/2)*max(0,1-abs(a.x-OX)/120-abs(a.y-OY)/120);
   camX=clamp(round(a.x-W/2-pad),0,mapWidth-W);camY=clamp(round(a.y-H/2-6),0,mapHeight-H);
   c.save();c.translate(-camX,-camY);c.drawImage(fixed,0,0);
   sceneryFx();
@@ -276,21 +286,20 @@ function drawField(){
     for(let i=0;i<min(9,route.length);i++){
       const dir=dirs[route[i]];x+=dir[0];y+=dir[1];
       if(i===route.length-1)break;
-      const v=my(y)+2+round(sin(time*6-i*.5));
-      diamond(mx(x),v, '#ce8941',2);diamond(mx(x),v-1,'#fffad0',1)
+      const v=my(x,y)+2+round(sin(time*6-i*.5));
+      diamond(mx(x,y),v, '#ce8941',2);diamond(mx(x,y),v-1,'#fffad0',1)
     }
-    const u=mx(lastGoal.x),v=my(lastGoal.y);
+    const u=mx(lastGoal.x,lastGoal.y),v=my(lastGoal.x,lastGoal.y);
     for(let k=0;k<4;k++){let dx=k%2?1:-1,dy=k<2?1:-1;box(u+dx*7-1,v+dy*6,4,2,'#fff9e2');box(u+dx*8,v+dy*5-1,2,4,'#fff9e2')}
   }
-  const actors=entities.filter(e=>alive(e)&&onScreen(mx(e.x),my(e.y),65)).map(e=>({e,x:mx(e.x),y:my(e.y)}));
+  const actors=entities.filter(e=>alive(e)&&onScreen(mx(e.x,e.y),my(e.x,e.y),65)).map(e=>({e,x:mx(e.x,e.y),y:my(e.x,e.y)}));
   actors.push({e:{id:'me'},x:a.x,y:a.y});actors.sort((a,b)=>a.y-b.y);
-  let k=0;
   for(let item of scenery){
     if(!onScreen(item.x+item.p.width/2,item.y+item.p.height/2,max(item.p.width,item.p.height)/2+5))continue;
-    while(k<actors.length&&actors[k].y+6<item.z){const r=actors[k++];drawActor(r.e,r.x,r.y)}
-    if(a.y+6<item.z&&a.y>item.y-7&&a.x>=item.x-2&&a.x<=item.x+item.p.width+2)c.globalAlpha=.36;
+    const z=item.depth?item.depth[a.x-item.x]:item.z;
+    if(a.y+5<z&&a.y>(item.roofTop?.[a.x-item.x]??item.y+6)&&a.x>=item.x+3&&a.x<item.x+item.p.width-3)c.globalAlpha=.38;
     c.drawImage(item.p,item.x,item.y);c.globalAlpha=1
   }
-  while(k<actors.length){const r=actors[k++];drawActor(r.e,r.x,r.y)}
+  for(const r of actors)drawActor(r.e,r.x,r.y)
   pollen();c.restore();
 }

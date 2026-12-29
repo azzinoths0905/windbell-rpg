@@ -5,7 +5,7 @@ process.chdir(fileURLToPath(new URL('.', import.meta.url)));
 mkdirSync('docs', {recursive:true});
 const data=path=>read(path).toString('base64');
 const f='./assets/fonts/';
-const files=['core','nature','campus','land','atlas','cast','explore','fight','interface','sound','main'];
+const files=['core','nature','campus','plan','land','atlas','cast','explore','fight','interface','sound','main'];
 const js=files.map(n=>"\n// • "+n+"\n"+read('src/'+n+'.js','utf8')).join('');
 const fonts=['latin','extra'].map((set,i)=>'@font-face {font-family: Bell;src:url(data:font/woff2;base64,'+data(f+'fusion-pixel-12px-proportional-sc-'+set+'-400-normal.woff2')+') format("woff2");'+(!i?'unicode-range:U+20-7E;':'unicode-range:U+80-FFFF;')+'}').join('\n');
 const sound=['brook','thorn'].map(n=>'data:audio/mpeg;base64,'+data('assets/music/'+n+'.mp3'));

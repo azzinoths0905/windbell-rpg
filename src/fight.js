@@ -360,7 +360,7 @@ function finishFight(){
     }else if(P.defeated.length===2)talk('风铃的回声',['两簇萤火在操场上空汇合，荆棘结界消散了。去跑道中央找鹿王吧！'])
     else notify('战斗胜利！'+(P.defeated.length===1?'获得一簇萤火。':''))
   }else if(b.result==='lost'){
-    rest();warp(-5,6,0);notify('你在点心摊旁醒来，体力和魔力已回满。')
+    rest();warp(5,6,0);notify('你在点心摊旁醒来，体力和魔力已回满。')
   }else notify('离开了战斗');
   save()
 }
